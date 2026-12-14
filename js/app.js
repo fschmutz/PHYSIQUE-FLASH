@@ -1,13 +1,22 @@
 import { APP_VERSION } from './version.js';
-import { createDealer, checkAnswer, parseNumberInput, fr, FAM } from './generate.js';
+import {
+  createDealer,
+  checkAnswer,
+  parseNumberInput,
+  fr,
+  FAM,
+  CHAPTERS_BY_GRADE,
+  GRADE_LABELS
+} from './generate.js';
 import { createFX } from './fx.js';
 
 const $ = (id) => document.getElementById(id);
 
 const LS_PLAYER = 'physique-flash-player';
 const LS_RECORDS = 'physique-flash-records';
+const LS_GRADE = 'physique-flash-grade';
 
-let mode = 'traj', diff = 'moyen', duration = 60;
+let grade = '6e', mode = 'traj', diff = 'moyen', duration = 60;
 let player = { name: 'Paloma' };
 let records = {};
 
@@ -18,7 +27,7 @@ const RULES = {
   expert: { start: 3, max: 5, min: 2, penalty: 4, bonus: 2, step: 3 }
 };
 const R = () => RULES[diff];
-const DIFF_NAME = { facile: 'Tranquille', moyen: '6ème', expert: 'Expert' };
+const diffLabel = () => (diff === 'moyen' ? GRADE_LABELS[grade] : diff === 'facile' ? 'Tranquille' : 'Expert');
 
 /* ---------- mémoire locale ---------- */
 
@@ -28,12 +37,19 @@ function loadPersisted() {
     if (p && typeof p.name === 'string' && p.name.trim()) player.name = p.name.trim().slice(0, 14);
   } catch { /* on garde Paloma */ }
   try {
+    const g = localStorage.getItem(LS_GRADE);
+    if (g && CHAPTERS_BY_GRADE[g]) grade = g;
+  } catch { /* on garde 6e */ }
+  try {
     const r = JSON.parse(localStorage.getItem(LS_RECORDS) || '{}');
     if (r && typeof r === 'object' && !Array.isArray(r)) records = r;
   } catch { records = {}; }
 }
 function savePlayer() {
   try { localStorage.setItem(LS_PLAYER, JSON.stringify({ name: player.name })); } catch { /* quota */ }
+}
+function saveGrade() {
+  try { localStorage.setItem(LS_GRADE, grade); } catch { /* quota */ }
 }
 function saveRecords() {
   try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); } catch { /* quota */ }
@@ -92,7 +108,7 @@ function reset(queue) {
     running: false, paused: false, left: duration, score: 0, shown: 0, streak: 0, best: 0,
     good: 0, total: 0, level: R().start, top: R().start,
     q: null, typed: '', ordered: [], qStart: 0, log: [], locked: false, advanceTimer: null,
-    dealer: createDealer({ mode, diff, memory: 10 }),
+    dealer: createDealer({ grade, mode, diff, memory: 10 }),
     queue: Array.isArray(queue) ? queue.slice() : null
   };
 }
@@ -465,7 +481,7 @@ function finish() {
   $('sSpeed').textContent = fr(Math.round(avg * 10) / 10) + 's';
 
   const rec = records[player.name] = records[player.name] || {};
-  const key = mode + ':' + diff;
+  const key = grade + ':' + mode + ':' + diff;
   const isRecord = G.total > 0 && G.score > (rec[key] || 0);
   if (!G.queue) {
     rec[key] = Math.max(rec[key] || 0, G.score);
@@ -475,14 +491,15 @@ function finish() {
     ? 'points · rattrapage des erreurs'
     : isRecord
       ? 'NOUVEAU RECORD · palier ' + G.top
-      : 'points · record ' + DIFF_NAME[diff] + ' : ' + (rec[key] || 0) + ' · palier ' + G.top;
+      : 'points · record ' + diffLabel() + ' : ' + (rec[key] || 0) + ' · palier ' + G.top;
   if (isRecord && !G.queue) sUp();
 
   const tags = $('chalTags');
   tags.replaceChildren();
   [
+    [GRADE_LABELS[grade], true],
     [FAM[mode] || mode, true],
-    [DIFF_NAME[diff], true],
+    [diffLabel(), true],
     ['palier ' + G.top + '/' + R().max, false],
     [duration < 120 ? duration + ' s' : '2 min', false],
     [G.total + (G.total > 1 ? ' questions' : ' question'), false]
@@ -615,6 +632,45 @@ $('changePlayer').addEventListener('click', () => {
   $('who').classList.remove('hide');
 });
 
+function renderGradeUI() {
+  [...$('grades').children].forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.grade === grade));
+  });
+  $('diffMidLabel').textContent = '😃 ' + GRADE_LABELS[grade];
+
+  const list = CHAPTERS_BY_GRADE[grade] || CHAPTERS_BY_GRADE['6e'];
+  const validKeys = list.map((c) => c.key).concat('mix');
+  if (!validKeys.includes(mode)) mode = list[0].key;
+
+  const box = $('modes');
+  box.replaceChildren();
+  list.forEach((ch) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.mode = ch.key;
+    b.setAttribute('aria-pressed', String(mode === ch.key));
+    const sp = document.createElement('span');
+    sp.textContent = ch.label;
+    const sm = document.createElement('small');
+    sm.textContent = ch.hint;
+    b.append(sp, sm);
+    box.appendChild(b);
+  });
+
+  const mixBtn = document.createElement('button');
+  mixBtn.type = 'button';
+  mixBtn.className = 'chip' + (list.length % 2 === 0 ? ' wide' : '');
+  mixBtn.dataset.mode = 'mix';
+  mixBtn.setAttribute('aria-pressed', String(mode === 'mix'));
+  const mSp = document.createElement('span');
+  mSp.textContent = 'Mélange ' + GRADE_LABELS[grade];
+  const mSm = document.createElement('small');
+  mSm.textContent = 'les ' + list.length + ' chapitres de ' + GRADE_LABELS[grade] + ', sans prévenir';
+  mixBtn.append(mSp, mSm);
+  box.appendChild(mixBtn);
+}
+
 function chipGroup(id, assign) {
   $(id).addEventListener('click', (e) => {
     const b = e.target.closest('.chip');
@@ -624,6 +680,12 @@ function chipGroup(id, assign) {
     assign(b.dataset);
   });
 }
+chipGroup('grades', (d) => {
+  if (!d.grade || !CHAPTERS_BY_GRADE[d.grade]) return;
+  grade = d.grade;
+  saveGrade();
+  renderGradeUI();
+});
 chipGroup('modes', (d) => { mode = d.mode; });
 chipGroup('diffs', (d) => { diff = d.diff; });
 chipGroup('durs', (d) => { duration = +d.dur; });
@@ -661,6 +723,7 @@ async function checkVersion() {
 
 $('verNum').textContent = APP_VERSION;
 loadPersisted();
+renderGradeUI();
 $('pname').value = player.name;
 $('tagline').textContent = 'Le chrono tourne. À toi de jouer, ' + player.name + ' !';
 reset(null);

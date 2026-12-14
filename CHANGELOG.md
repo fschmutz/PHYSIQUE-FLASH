@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026.12.14.2
+
+Couverture complète du programme officiel de physique-chimie du collège (**6ème, 5ème, 4ème, 3ème**), conforme
+aux programmes applicables en année scolaire **2026–2027** :
+
+- **6ème (Cycle 3 — Sciences et technologie, BO n° 25 du 22 juin 2023)** : 7 chapitres — Trajectoires, Vitesse,
+  Conversions, Masse et volume (76 items), États et mélanges (`c6-matiere`, 30 items), Énergie et conversions
+  (`c6-energie`, 30 items), Signaux et information (`c6-signaux`, 30 items).
+- **5ème (Cycle 4 — Physique-chimie, BO n° 31 du 30 juillet 2020 + repères éduscol)** : 4 chapitres — États,
+  mélanges et masse (`c5-matiere`, 30 items + générateur), Mouvement et vitesse (`c5-mouvement`, 30 items +
+  générateur `v = d / t`), Circuits électriques (`c5-elec`, 30 items), Lumière et son (`c5-signaux`, 30 items).
+- **4ème (Cycle 4 — Physique-chimie, BO n° 31 du 30 juillet 2020 + repères éduscol)** : 4 chapitres — Masse
+  volumique, atomes et réactions (`c4-matiere`, 30 items + générateur `ρ = m / V`), Interactions et forces
+  (`c4-mouvement`, 30 items + générateur), Loi d'Ohm et lois des circuits (`c4-elec`, 30 items + générateur
+  `U = R × I`), Vitesse du son et de la lumière (`c4-signaux`, 30 items + générateur `d = v × t` / écho).
+- **3ème (Cycle 4 — Physique-chimie, BO n° 31 du 30 juillet 2020 + repères éduscol)** : 4 chapitres — Atomes,
+  ions, pH et réactions acide-métal (`c3-matiere`, 30 items + générateur atomes/ions), Poids, gravitation et
+  forces (`c3-mouvement`, 30 items + générateur `P = m × g`), Puissance, énergie et `Ec` (`c3-energie`, 30 items
+  + générateur `P = U × I`, `E = P × t`, `Ec = ½ m v²`), Ondes, fréquences et télécommunications (`c3-signaux`,
+  30 items).
+- **Sélecteur de classe (6e / 5e / 4e / 3e)** persisté en `localStorage`, chapitres affichés par niveau,
+  `Mélange` borné à la classe choisie, records séparés par classe/chapitre/difficulté.
+- Registre `SOURCES` étendu (`js/sources.js`) reliant chaque question à son niveau (`grade`) et à sa ligne
+  officielle du BO ; vérification stricte dans `test/sources.test.mjs` et cohérence numérique indépendante dans
+  `test/college.test.mjs`. Cache hors ligne passé en `physique-flash-v3`.
+
 ## 2026.12.14.1
 
 Ajout du chapitre 6ème **Masse et volume** (`masvol`, 76 questions réparties en 8 sous-thèmes) et du registre

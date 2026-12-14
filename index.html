@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Physique Flash</title>
-<meta name="description" content="Arcade de physique 6ème dans le navigateur. Trajectoires, vitesse, masse et volume. Rien n'est envoyé.">
+<meta name="description" content="Arcade de physique-chimie collège (6e à 3e) dans le navigateur. Programmes officiels BO 2026-2027. Rien n'est envoyé.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Physique Flash">
-<meta property="og:description" content="Trajectoires, vitesse, masse et volume. 60 secondes.">
+<meta property="og:description" content="Physique-chimie collège (6e à 3e). 60 secondes.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -73,44 +73,36 @@
     <p class="eyebrow">Qui joue aujourd'hui ?</p>
     <input class="field" id="pname" type="text" maxlength="14" autocomplete="off"
            spellcheck="false" placeholder="Ton prénom" value="Paloma">
-    <p class="hint">Programme de 6ème : trajectoires, vitesse, masse et volume — un cran au-dessus de la fiche.</p>
+    <p class="hint">Programme officiel de physique-chimie du collège (6ème à 3ème), un cran au-dessus du cours.</p>
     <button type="button" class="play-btn" id="toSetup">C'EST PARTI</button>
   </section>
 
   <section class="panel hide" id="setup">
-    <p class="eyebrow">1 — Choisis ton entraînement</p>
-    <div class="chips" id="modes">
-      <button type="button" class="chip" data-mode="traj" aria-pressed="true">
-        <span>Trajectoires</span><small>rectiligne, circulaire, quelconque</small>
-      </button>
-      <button type="button" class="chip" data-mode="vitesse" aria-pressed="false">
-        <span>Vitesse</span><small>V = d / t, en m/s et en km/h</small>
-      </button>
-      <button type="button" class="chip" data-mode="conv" aria-pressed="false">
-        <span>Conversions</span><small>km → m, h → s, min → s, km/h → m/s</small>
-      </button>
-      <button type="button" class="chip" data-mode="masvol" aria-pressed="false">
-        <span>Masse et volume</span><small>cocktail, m/V, éprouvette, Tare</small>
-      </button>
-      <button type="button" class="chip wide" data-mode="mix" aria-pressed="false">
-        <span>Mélange</span><small>les quatre chapitres, sans prévenir</small>
-      </button>
+    <p class="eyebrow">1 — Ta classe</p>
+    <div class="row-4" id="grades">
+      <button type="button" class="chip" data-grade="6e" aria-pressed="true">6ème</button>
+      <button type="button" class="chip" data-grade="5e" aria-pressed="false">5ème</button>
+      <button type="button" class="chip" data-grade="4e" aria-pressed="false">4ème</button>
+      <button type="button" class="chip" data-grade="3e" aria-pressed="false">3ème</button>
     </div>
 
-    <p class="eyebrow spaced">2 — Niveau</p>
+    <p class="eyebrow spaced">2 — Choisis ton entraînement</p>
+    <div class="chips" id="modes"></div>
+
+    <p class="eyebrow spaced">3 — Niveau</p>
     <div class="chips" id="diffs">
       <button type="button" class="chip" data-diff="facile" aria-pressed="false">
         <span>🙂 Tranquille</span><small>nombres faciles, 2 s de pénalité</small>
       </button>
       <button type="button" class="chip" data-diff="moyen" aria-pressed="true">
-        <span>😃 6ème</span><small>le niveau de la fiche, 3 s de pénalité</small>
+        <span id="diffMidLabel">😃 6ème</span><small>le niveau de la classe, 3 s de pénalité</small>
       </button>
       <button type="button" class="chip wide" data-diff="expert" aria-pressed="false">
-        <span>🤩 Expert</span><small>décimaux, minutes à convertir, 4 s de pénalité, points doublés</small>
+        <span>🤩 Expert</span><small>calculs poussés, 4 s de pénalité, points doublés</small>
       </button>
     </div>
 
-    <p class="eyebrow spaced">3 — Durée de la manche</p>
+    <p class="eyebrow spaced">4 — Durée de la manche</p>
     <div class="row-3" id="durs">
       <button type="button" class="chip" data-dur="45" aria-pressed="false">45 s</button>
       <button type="button" class="chip" data-dur="60" aria-pressed="true">60 s</button>

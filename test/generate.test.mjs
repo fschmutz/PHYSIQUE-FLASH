@@ -7,6 +7,7 @@ import {
   shuffle,
   fr,
   FAM,
+  CHAPTERS_BY_GRADE,
   MOVES,
   MOVE_KEYS,
   SITUATIONS,
@@ -15,6 +16,7 @@ import {
 import { expectedFromText, askedKind, askedUnit, num, unitKind } from './expected.mjs';
 
 const MODES = ['traj', 'vitesse', 'conv', 'masvol'];
+const GRADE6_MODES = CHAPTERS_BY_GRADE['6e'].map((c) => c.key);
 const LEVELS = [1, 2, 3, 4, 5];
 const DIFFS = ['facile', 'moyen', 'expert'];
 
@@ -92,7 +94,8 @@ test('UNITS et la table du test disent la même chose', () => {
 /** Les invariants que l'interface suppose, item par item. */
 function checkItem(q, mode) {
   assert.ok(typeof q.t === 'string' && q.t.length > 0, 'énoncé vide');
-  const maxPromptLen = q.famKey === 'masvol' ? 130 : 80;
+  const isLegacy = ['traj', 'vitesse', 'conv'].includes(q.famKey);
+  const maxPromptLen = isLegacy ? 80 : 180;
   assert.ok(q.t.length <= maxPromptLen, 'énoncé trop long pour la carte : ' + q.t);
   assert.ok(q.tag && q.fam && q.famKey, 'étiquettes manquantes : ' + q.t);
   assert.ok(typeof q.source === 'string' && q.source.length > 0, 'source manquante : ' + q.t);
@@ -117,19 +120,19 @@ function checkItem(q, mode) {
     const good = q.choices.filter((c) => close(c.v, q.a));
     assert.equal(good.length, 1, good.length + ' bonnes réponses : ' + q.t);
     assert.equal(good[0].label, q.aLabel, q.t);
-    const maxOptLen = q.famKey === 'masvol' ? 50 : 34;
+    const maxOptLen = isLegacy ? 34 : 70;
     labels.forEach((l) => assert.ok(l.length > 0 && l.length <= maxOptLen, 'option trop longue : ' + l));
     return;
   }
 
-  /* Réponse tapée : l'énoncé doit suffire à la recalculer (hors banque masvol vérifiée dans masvol.test.mjs). */
+  /* Réponse tapée : l'énoncé doit suffire à la recalculer (hors banques vérifiées dans masvol/college.test.mjs). */
   assert.equal(q.aLabel, fr(q.a), q.t);
-  if (q.famKey !== 'masvol') {
+  if (isLegacy) {
     const exp = expectedFromText(q.t);
     assert.ok(exp !== null, 'énoncé non relisible : ' + q.t);
     assert.ok(close(exp, q.a), q.t + ' → attendu ' + exp + ', obtenu ' + q.a);
   }
-  assert.ok(fr(q.a).replace('-', '').replace(',', '').length <= 6, 'réponse trop longue à taper : ' + q.t);
+  assert.ok(fr(q.a).replace('-', '').replace(',', '').length <= 7, 'réponse trop longue à taper : ' + q.t);
   assert.ok(q.a >= 0, 'réponse négative : ' + q.t);
 }
 
@@ -150,13 +153,13 @@ for (const mode of MODES) {
 
 test('le mélange reste sur une famille connue', () => {
   for (const q of batch('mix', 3, 400, 4242)) {
-    assert.ok(MODES.includes(q.famKey), q.famKey);
+    assert.ok(GRADE6_MODES.includes(q.famKey), q.famKey);
     checkItem(q, 'mix');
   }
 });
 
 test('un mode inconnu retombe sur une famille connue', () => {
-  for (const q of batch('nawak', 2, 100, 7)) assert.ok(MODES.includes(q.famKey), q.famKey);
+  for (const q of batch('nawak', 2, 100, 7)) assert.ok(GRADE6_MODES.includes(q.famKey), q.famKey);
 });
 
 /* ---------------- QCM ---------------- */
@@ -430,9 +433,9 @@ test('chaque situation a un mouvement du cours et un libellé de bouton court', 
   }
 });
 
-test('toutes les activités (trajectoires, vitesse, conversions, masse et volume) sont atteintes par le mélange', () => {
-  const fams = new Set(batch('mix', 3, 600, 2024).map((q) => q.famKey));
-  assert.deepEqual([...fams].sort(), ['conv', 'masvol', 'traj', 'vitesse']);
+test('toutes les activités de 6ème sont atteintes par le mélange 6e', () => {
+  const fams = new Set(batch('mix', 3, 1000, 2024, { grade: '6e' }).map((q) => q.famKey));
+  assert.deepEqual([...fams].sort(), [...GRADE6_MODES].sort());
 });
 
 test('la formule V = d / t est interrogée dans les trois sens', () => {
