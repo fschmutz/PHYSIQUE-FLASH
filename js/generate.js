@@ -1,5 +1,62 @@
 /** Générateurs de questions de physique 6ème. Navigateur + Node (node --test). Pas de DOM. */
 
+import { MASVOL_PROMPTS, MASVOL_ANSWERS, MASVOL_SUBTOPICS } from './masvol-data.js';
+import { buildMasvolSvg } from './masvol-svg.js';
+
+export { MASVOL_PROMPTS, MASVOL_ANSWERS, MASVOL_SUBTOPICS };
+
+/** Registre officiel des sources (fiches de cours 6ème + BO cycle 3). */
+export const SOURCES = Object.freeze({
+  'cours-chap1-act1': {
+    id: 'cours-chap1-act1',
+    label: 'Chapitre 1 — Activité 1 : Les trajectoires à Marseille'
+  },
+  'cours-chap1-act2': {
+    id: 'cours-chap1-act2',
+    label: 'Chapitre 1 — Activité 2 : Vitesse au stade Vélodrome'
+  },
+  'cours-chap1-conv': {
+    id: 'cours-chap1-conv',
+    label: 'Chapitre 1 — Conversions à savoir par cœur'
+  },
+  'cours-chap2-act2': {
+    id: 'cours-chap2-act2',
+    label: 'Chapitre 2 : Masse et volume — Activité 2 : Le cocktail arc-en-ciel (suite)'
+  },
+  'cours-chap2-proportionnalite': {
+    id: 'cours-chap2-proportionnalite',
+    label: "Chapitre 2 : Proportionnalité entre masse et volume d'un corps homogène"
+  },
+  'bo-cycle3-matiere': {
+    id: 'bo-cycle3-matiere',
+    label: 'Programme cycle 3 (BO) — Matière, mouvement, énergie, information'
+  }
+});
+
+export const SYLLABUS_SOURCES = Object.freeze(Object.keys(SOURCES));
+
+/** Analyse une saisie numérique française (virgule ou point décimal). */
+export function parseNumberInput(raw) {
+  if (typeof raw === 'number') return raw;
+  const s = String(raw || '').trim().replace(/\s+/g, '').replace(',', '.');
+  if (!/^-?\d+(?:\.\d+)?$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+/** Vérifie une réponse (numérique avec tolérance, QCM ou remise en ordre). */
+export function checkAnswer(q, given) {
+  if (Array.isArray(q.order)) {
+    return Array.isArray(given) && given.length === q.a.length && given.every((v, i) => v === q.a[i]);
+  }
+  if (q.choices) {
+    return given === q.a;
+  }
+  const numVal = parseNumberInput(given);
+  if (!Number.isFinite(numVal)) return false;
+  const tol = typeof q.tol === 'number' && q.tol > 0 ? q.tol : 1e-6;
+  return Math.abs(numVal - q.a) <= tol + 1e-9;
+}
+
 /** Écriture française d'un nombre. Gomme le bruit des flottants, garde 4 décimales utiles. */
 export function fr(n) {
   const r = Math.round(n * 1e6) / 1e6;
@@ -29,12 +86,13 @@ function sample(arr, n, rnd = Math.random) {
   return shuffle(arr, rnd).slice(0, n);
 }
 
-export const FAM_KEYS = ['traj', 'vitesse', 'conv', 'mix'];
+export const FAM_KEYS = ['traj', 'vitesse', 'conv', 'masvol', 'mix'];
 
 export const FAM = {
   traj: 'Trajectoires',
   vitesse: 'Vitesse V = d / t',
   conv: 'Conversions',
+  masvol: 'Masse et volume',
   mix: 'Mélange'
 };
 
@@ -165,7 +223,7 @@ function trajQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   const L = Math.min(5, Math.max(1, level | 0));
   const kind = opt.kind || pick(TRAJ_KINDS[L], rnd);
-  const meta = { fam: FAM.traj, famKey: 'traj' };
+  const meta = { fam: FAM.traj, famKey: 'traj', source: 'cours-chap1-act1' };
 
   if (kind === 'move' || kind === 'move4') {
     const four = kind === 'move4';
@@ -349,7 +407,7 @@ function vitesseQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   const L = Math.min(5, Math.max(1, level | 0));
   const kind = opt.kind || pick(VIT_KINDS[L], rnd);
-  const meta = { fam: FAM.vitesse, famKey: 'vitesse' };
+  const meta = { fam: FAM.vitesse, famKey: 'vitesse', source: 'cours-chap1-act2' };
 
   if (kind === 'vms') {
     const { v, t, d } = msTriple(L, rnd);
@@ -475,7 +533,7 @@ const CONV_MCQ = [
 function convQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   const L = Math.min(5, Math.max(1, level | 0));
-  const meta = { fam: FAM.conv, famKey: 'conv' };
+  const meta = { fam: FAM.conv, famKey: 'conv', source: 'cours-chap1-conv' };
   const kind = opt.kind || (rnd() < 0.3 ? 'mcq' : 'calc');
 
   if (kind === 'mcq') {
@@ -495,22 +553,77 @@ function convQuestion(level, opt = {}) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Chapitre 2 — Masse et volume (cocktail, proportionnalité & BO cycle 3)
+ * ------------------------------------------------------------------ */
+
+export function buildMasvolItem(p, rnd = Math.random) {
+  const ans = MASVOL_ANSWERS[p.id];
+  if (!ans) throw new Error('corrigé manquant pour : ' + p.id);
+  const meta = {
+    fam: FAM.masvol,
+    famKey: 'masvol',
+    id: p.id,
+    subtopic: p.subtopic,
+    source: p.source,
+    tag: p.tag,
+    explain: ans.explain,
+    svg: buildMasvolSvg(p.svgSpec)
+  };
+
+  if (p.type === 'mcq') {
+    const ko = p.options.filter((o) => o !== ans.a);
+    return mcq(p.t, ans.a, ko, meta, rnd);
+  }
+
+  if (p.type === 'order') {
+    return {
+      t: p.t,
+      a: ans.a.slice(),
+      aLabel: ans.a.join(' → '),
+      choices: null,
+      order: shuffle(p.orderItems, rnd),
+      ...meta
+    };
+  }
+
+  return typed(p.t, ans.a, { ...meta, tol: ans.tol || 0 });
+}
+
+function masvolQuestion(level, opt = {}) {
+  const rnd = opt.random || Math.random;
+  const L = Math.min(5, Math.max(1, level | 0));
+  let pool = MASVOL_PROMPTS;
+  if (opt.id) {
+    const hit = pool.find((p) => p.id === opt.id);
+    if (hit) return buildMasvolItem(hit, rnd);
+  }
+  if (opt.subtopic) {
+    pool = pool.filter((p) => p.subtopic === opt.subtopic);
+  } else {
+    pool = pool.filter((p) => p.minLvl <= L);
+  }
+  const p = pick(pool.length ? pool : MASVOL_PROMPTS, rnd);
+  return buildMasvolItem(p, rnd);
+}
+
+/* ------------------------------------------------------------------ *
  * Entrée unique
  * ------------------------------------------------------------------ */
 
-const GENS = { traj: trajQuestion, vitesse: vitesseQuestion, conv: convQuestion };
+const GENS = { traj: trajQuestion, vitesse: vitesseQuestion, conv: convQuestion, masvol: masvolQuestion };
 
 /**
  * Une question.
  * @param {number} level 1 à 5
  * @param {{mode?:string, diff?:string, random?:function, kind?:string}} opt
- * @returns {{t:string, a:number, aLabel:string, tag:string, fam:string, famKey:string,
- *            choices:?Array<{v:number,label:string}>}}
+ * @returns {{t:string, a:number|Array<string>, aLabel:string, tag:string, fam:string, famKey:string,
+ *            source:string, explain?:string, svg?:?string, tol?:number,
+ *            choices:?Array<{v:number,label:string}>, order?:Array<string>}}
  */
 export function generateQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   let mode = opt.mode;
-  if (!GENS[mode]) mode = pick(['traj', 'vitesse', 'conv'], rnd);
+  if (!GENS[mode]) mode = pick(['traj', 'vitesse', 'conv', 'masvol'], rnd);
   return GENS[mode](level, opt);
 }
 

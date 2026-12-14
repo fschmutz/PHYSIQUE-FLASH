@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Physique Flash</title>
-<meta name="description" content="Arcade de physique 6ème dans le navigateur. Trajectoires et vitesse. Rien n'est envoyé.">
+<meta name="description" content="Arcade de physique 6ème dans le navigateur. Trajectoires, vitesse, masse et volume. Rien n'est envoyé.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Physique Flash">
-<meta property="og:description" content="Trajectoires et vitesse. 60 secondes.">
+<meta property="og:description" content="Trajectoires, vitesse, masse et volume. 60 secondes.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -73,7 +73,7 @@
     <p class="eyebrow">Qui joue aujourd'hui ?</p>
     <input class="field" id="pname" type="text" maxlength="14" autocomplete="off"
            spellcheck="false" placeholder="Ton prénom" value="Paloma">
-    <p class="hint">Programme de 6ème : trajectoires et vitesse, un cran au-dessus de la fiche.</p>
+    <p class="hint">Programme de 6ème : trajectoires, vitesse, masse et volume — un cran au-dessus de la fiche.</p>
     <button type="button" class="play-btn" id="toSetup">C'EST PARTI</button>
   </section>
 
@@ -89,8 +89,11 @@
       <button type="button" class="chip" data-mode="conv" aria-pressed="false">
         <span>Conversions</span><small>km → m, h → s, min → s, km/h → m/s</small>
       </button>
-      <button type="button" class="chip" data-mode="mix" aria-pressed="false">
-        <span>Mélange</span><small>les trois, sans prévenir</small>
+      <button type="button" class="chip" data-mode="masvol" aria-pressed="false">
+        <span>Masse et volume</span><small>cocktail, m/V, éprouvette, Tare</small>
+      </button>
+      <button type="button" class="chip wide" data-mode="mix" aria-pressed="false">
+        <span>Mélange</span><small>les quatre chapitres, sans prévenir</small>
       </button>
     </div>
 
@@ -131,8 +134,15 @@
     </div>
     <div class="question" id="qcard" aria-live="polite">
       <div class="q-tag" id="qtag">Mouvement</div>
+      <div class="q-fig hide" id="qfig"></div>
       <div class="q-text" id="qtext">La bille roule le long de la règle : quel mouvement ?</div>
     </div>
+    <div class="q-exp hide" id="qexp" role="status" aria-live="polite">
+      <div class="q-exp-head" id="qexpHead"></div>
+      <p class="q-exp-body" id="qexpBody"></p>
+      <button type="button" class="exp-next hide" id="expNext">Question suivante →</button>
+    </div>
+    <div class="order-hint hide" id="orderHint">Touche chaque élément dans l’ordre</div>
     <div class="answer empty" id="ans">Tape ta réponse</div>
     <div class="choices hide" id="choices" role="group" aria-label="Touche la bonne réponse"></div>
     <div class="pad" id="pad">

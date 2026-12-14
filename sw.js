@@ -1,4 +1,4 @@
-const CACHE = 'physique-flash-v1';
+const CACHE = 'physique-flash-v2';
 const SHELL = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const SHELL = [
   './css/app.css',
   './js/app.js',
   './js/generate.js',
+  './js/masvol-data.js',
+  './js/masvol-svg.js',
   './js/fx.js',
   './js/version.js',
   './assets/favicon.svg',

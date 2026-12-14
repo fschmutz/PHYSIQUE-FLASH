@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.14.1
+
+Ajout du chapitre 6ème **Masse et volume** (`masvol`, 76 questions réparties en 8 sous-thèmes) et du registre
+des sources (`SOURCES`) vérifié par `test/sources.test.mjs`.
+
+- **Superposition & cocktail arc-en-ciel** (`cours-chap2-act2`) : critère de superposition de deux liquides non
+  miscibles *pour un même volume*, pièges de sens (au-dessus / au-dessous, plus / moins lourd), pièges à
+  volumes différents, expérience éthanol/huile et remises en ordre bas → haut et haut → bas.
+- **Proportionnalité & m/V** (`cours-chap2-proportionnalite`) : tableau de la grenadine, pièges anti-addition
+  (+115 au lieu de m ÷ V), calcul de `m / V` en g/mL (avec tolérance décimale virgule ou point), tableaux de
+  proportionnalité et comparaison de liquides de volumes différents.
+- **Programme cycle 3** (`bo-cycle3-matiere`) : masse vs volume et unités (g, kg, mg ; mL, cL, L, cm³),
+  conversions, lecture d'éprouvette graduée au bas du ménisque (schémas SVG inline), balance et touche Tare,
+  miscible / non miscible, et volume d'un solide par déplacement d'eau.
+- Correction affichée étape par étape après chaque réponse (avec pause du chrono sur une erreur pour lire
+  l'explication), puis rappel dans le récapitulatif de fin de manche. Cache hors ligne passé en
+  `physique-flash-v2`.
+
 ## 2026.10.04.1
 
 Première version. Trois entraînements tirés des deux fiches de 6ème : les trajectoires à Marseille, la vitesse
