@@ -271,7 +271,7 @@ const RAW_4E = [
     'Un palet de hockey glisse sur la glace sans qu’on le pousse et ralentit peu à peu. Quelle force le freine ?',
     ['La force de frottement (opposée au mouvement)', 'La force d’un aimant', 'Son poids dirigé vers l’avant', 'Aucune force'],
     'La force de frottement (opposée au mouvement)',
-    'Les forces de frottement s’opposent toujours au sens du mouvement et font diminuer la vitesse.'],
+    'Ici, la force de frottement de la glace sur le palet s’oppose à son mouvement et fait diminuer sa vitesse.'],
   ['c4v-23', 'c4-mouvement', 'bo-c4-pc-4e-forces', 2, 'mcq', 'Mouvement',
     'Si les forces exercées sur un objet en mouvement se compensent, alors son mouvement est…',
     ['rectiligne uniforme', 'accéléré en cercle', 'forcément à l’arrêt', 'en zigzag'],
@@ -471,9 +471,9 @@ const RAW_4E = [
    * c4-signaux — Vitesse son/lumière, écho, fréquences (Hz) & année-lumière (30 items)
    * ================================================================== */
   ['c4s-01', 'c4-signaux', 'bo-c4-pc-4e-signaux', 1, 'numeric', 'Vitesse du son',
-    'Quelle est la valeur usuelle de la vitesse du son dans l’air à 20 °C (en m/s) ?',
+    'Quelle est la valeur usuelle de la vitesse du son dans l’air (en m/s) ?',
     null, 340,
-    'À retenir par cœur : dans l’air à 20 °C, v_son ≈ 340 m/s.'],
+    'À retenir par cœur : dans l’air, v_son ≈ 340 m/s (environ 343 m/s à 20 °C).'],
   ['c4s-02', 'c4-signaux', 'bo-c4-pc-4e-signaux', 1, 'mcq', 'Vitesse lumière',
     'Quelle est la vitesse de la lumière dans le vide (et dans l’air) ?',
     ['300 000 km/s (3 × 10⁸ m/s)', '340 m/s', '3000 km/h', '1500 m/s'],

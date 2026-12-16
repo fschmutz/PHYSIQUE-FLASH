@@ -14,7 +14,7 @@ const RAW_3E = [
     'De quoi est constitué un atome ?',
     ['D’un noyau positif (protons + neutrons) et d’électrons négatifs', 'Uniquement d’électrons positifs', 'D’un noyau négatif et de protons autour', 'D’une boule pleine sans vide'],
     'D’un noyau positif (protons + neutrons) et d’électrons négatifs',
-    'Le noyau (au centre, chargé +) regroupe protons (+) et neutrons (neutres) ; les électrons (−) gravitent autour dans beaucoup de vide.'],
+    'Le noyau (au centre, chargé +) regroupe protons (+) et neutrons (neutres) ; les électrons (−) forment un nuage autour du noyau, avec beaucoup de vide.'],
   ['c3m-02', 'c3-matiere', 'bo-c4-pc-3e-atome', 1, 'mcq', 'Neutralité',
     'Un atome est toujours électriquement neutre parce qu’il possède…',
     ['autant de protons que d’électrons', 'autant de neutrons que d’électrons', 'aucune charge électrique', 'plus de protons que d’électrons'],
