@@ -2,36 +2,42 @@
 
 # Physique Flash
 
-**60 secondes. Trajectoires et vitesse.**
+**60 secondes. Physique-chimie du collège, de la 6ème à la 3ème.**
 
-Arcade de physique 6ème dans le navigateur. Rien n'est envoyé.
+Arcade de physique-chimie collège dans le navigateur. Rien n'est envoyé.
 
 </div>
 
 Borne d'arcade, petite sœur de [calcul-flash](https://github.com/fschmutz/calcul-flash). Prénom, puis
-entraînement / niveau / durée. Manche chronométrée, séries à multiplicateur, récap de fin de manche,
+classe / entraînement / niveau / durée. Manche chronométrée, séries à multiplicateur, récap de fin de manche,
 **Rejouer les erreurs** qui repasse exactement les questions ratées. Tout en français, tout hors ligne.
 
-Le programme vient des deux fiches de 6ème du Collège Provence : *Activité 1 — Les trajectoires à Marseille*
+Trajectoires et Vitesse (6ème) viennent des deux fiches du Collège Provence : *Activité 1 — Les trajectoires à Marseille*
 et *Activité 2 — Vitesse lors d'un match au stade Vélodrome*. Un cran au-dessus de la fiche : c'est de
 l'entraînement, pas une recopie.
 
-## Entraînements
+## Programme
 
-| Mode | Ce qu'on révise | Comment on répond |
+| Classe | Programme en vigueur en 2026-2027 | Entraînements |
 | --- | --- | --- |
-| `traj` | Classer une situation : rectiligne, circulaire, quelconque (curviligne), ou rectiligne puis circulaire. Forme de la trajectoire, définitions, intrus. | Boutons à toucher, pavé masqué |
-| `vitesse` | `V = d / t` dans les trois sens (`V`, `d`, `t`), en m/s et en km/h, durées en minutes à convertir, comparer deux vitesses, grandeurs et matériel à mesurer. | Nombre tapé, QCM quand le choix *est* la question |
-| `conv` | Par cœur : km → m (×1000), h → s (×3600), min → s (×60), min → h (0,25 / 0,5 / 0,75), km/h ↔ m/s (÷ 3,6). | Nombre tapé, QCM pour les facteurs |
-| `mix` | Les trois, sans prévenir. | Les deux |
+| 6ème | Cycle 3, Sciences et technologie : BO n° 25 du 22 juin 2023 (arrêté du 15 juin 2023, NOR MENE2314101A) | Trajectoires, Vitesse, Conversions (fiches du Collège Provence), Masse et volume, États et mélanges, Énergie, Signaux et circuits |
+| 5ème | Cycle 4, Physique-chimie : BO n° 31 du 30 juillet 2020 | Matière et états, Mouvement et vitesse, Circuits, Lumière et son |
+| 4ème | idem | Masse volumique et atomes, Interactions et forces, Intensité, tension et loi d'Ohm, Son et lumière |
+| 3ème | idem | Atomes, ions et pH, Poids et énergie cinétique, Puissance et énergie, Ondes et information |
 
-Trois niveaux (Tranquille / 6ème / Expert), cinq paliers qui montent avec les séries, manches de 45 s, 60 s
-ou 2 min. Les énoncés s'écrivent à la française (`1,5 h`) et le pavé accepte la virgule comme le point.
+Le programme du cycle 4 est écrit pour le cycle entier : la répartition par classe suit, à titre indicatif,
+l'*Aide à la construction d'une progression en physique-chimie au cycle 4* (éduscol). Le nouveau programme de
+sciences du cycle 3 (BO n° 24 du 11 juin 2026) ne s'applique en 6ème qu'à la rentrée 2027. Chaque question porte
+sa source (`js/sources.js`), vérifiée par `test/sources.test.mjs`.
+
+Chaque classe a aussi son **Mélange**, borné à ses propres chapitres. Trois niveaux (Tranquille / la classe /
+Expert), cinq paliers qui montent avec les séries, manches de 45 s, 60 s ou 2 min. Réponses au pavé (la virgule
+vaut le point), en QCM ou en remise en ordre ; une erreur affiche le corrigé, quand la question en a un, avant la question suivante.
 
 ## Vie privée
 
-Pas de compte, pas de réseau, pas d'analytics, pas de police distante. Seuls le prénom et les records locaux
-vont dans `localStorage`. La CSP est `default-src 'self'`. Les polices sont celles du système.
+Pas de compte, pas de réseau, pas d'analytics, pas de police distante. Seuls le prénom, la classe choisie et les
+records locaux vont dans `localStorage`. La CSP est `default-src 'self'`. Les polices sont celles du système.
 
 ## En local
 
@@ -41,7 +47,7 @@ python3 -m http.server 8080
 ```
 
 ```bash
-node --test "test/*.test.mjs"
+npm test   # node --test "test/*.test.mjs"
 ```
 
 Les tests vérifient les générateurs sans navigateur : chaque réponse tapée est recalculée à partir de
