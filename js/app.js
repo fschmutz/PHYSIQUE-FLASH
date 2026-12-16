@@ -9,16 +9,15 @@ import {
   GRADE_LABELS
 } from './generate.js';
 import { createFX } from './fx.js';
-import { migrateRecords } from './records.js';
+import { migrateRecords, LEGACY_KEYS } from './records.js';
 
 const $ = (id) => document.getElementById(id);
 
-const LS_PLAYER = 'physique-flash-player';
 const LS_RECORDS = 'physique-flash-records';
 const LS_GRADE = 'physique-flash-grade';
 
 let grade = '6e', mode = 'traj', diff = 'moyen', duration = 60;
-let player = { name: 'Paloma' };
+let player = { name: '' };
 let records = {};
 
 /** Paliers de départ, plafond, pénalité et bonus par niveau choisi. */
@@ -33,10 +32,10 @@ const diffLabel = () => (diff === 'moyen' ? GRADE_LABELS[grade] : diff === 'faci
 /* ---------- mémoire locale ---------- */
 
 function loadPersisted() {
-  try {
-    const p = JSON.parse(localStorage.getItem(LS_PLAYER) || 'null');
-    if (p && typeof p.name === 'string' && p.name.trim()) player.name = p.name.trim().slice(0, 14);
-  } catch { /* on garde Paloma */ }
+  /* Le prénom ne se garde jamais sur l'appareil : on efface celui des anciennes versions. */
+  for (const k of LEGACY_KEYS) {
+    try { localStorage.removeItem(k); } catch { /* stockage bloqué */ }
+  }
   try {
     const g = localStorage.getItem(LS_GRADE);
     if (g && CHAPTERS_BY_GRADE[g]) grade = g;
@@ -45,9 +44,6 @@ function loadPersisted() {
     const r = JSON.parse(localStorage.getItem(LS_RECORDS) || '{}');
     records = migrateRecords(r);
   } catch { records = {}; }
-}
-function savePlayer() {
-  try { localStorage.setItem(LS_PLAYER, JSON.stringify({ name: player.name })); } catch { /* quota */ }
 }
 function saveGrade() {
   try { localStorage.setItem(LS_GRADE, grade); } catch { /* quota */ }
@@ -481,7 +477,7 @@ function finish() {
   $('sAcc').textContent = acc + '%';
   $('sSpeed').textContent = fr(Math.round(avg * 10) / 10) + 's';
 
-  const rec = records[player.name] = records[player.name] || {};
+  const rec = records;
   const key = grade + ':' + mode + ':' + diff;
   const isRecord = G.total > 0 && G.score > (rec[key] || 0);
   if (!G.queue) {
@@ -557,10 +553,10 @@ function finish() {
 
   let msg;
   if (G.total === 0) msg = 'Rien de joué cette fois. On réessaie ?';
-  else if (acc >= 90 && avg < 3) msg = 'Rapide et juste, ' + player.name + '. Rien à dire.';
-  else if (acc >= 90) msg = 'Presque tout juste, ' + player.name + '. Maintenant, plus vite.';
+  else if (acc >= 90 && avg < 3) msg = 'Rapide et juste, ' + callName() + '. Rien à dire.';
+  else if (acc >= 90) msg = 'Presque tout juste, ' + callName() + '. Maintenant, plus vite.';
   else if (acc >= 70) msg = 'Bonne manche. Regarde la liste en dessous et relance.';
-  else msg = 'On relit les définitions, ' + player.name + ', puis on relance une manche.';
+  else msg = 'On relit les définitions, ' + callName() + ', puis on relance une manche.';
   if (acc >= 90 && avg < 3.5 && diff !== 'expert') msg += ' Essaie le niveau au-dessus.';
   if (G.best >= 5) msg += ' Meilleure série : ' + G.best + ' d’affilée.';
   $('praise').textContent = msg;
@@ -619,11 +615,16 @@ function finish() {
 
 /* ---------- navigation ---------- */
 
+/** Le prénom tapé pour cette visite seulement ; sans prénom, on s'adresse au joueur sans le nommer. */
+const callName = () => player.name || 'Joueur';
+function paintTagline() {
+  $('tagline').textContent = 'Le chrono tourne. À toi de jouer' + (player.name ? ', ' + player.name : '') + ' !';
+}
+
 $('toSetup').addEventListener('click', () => {
   const n = $('pname').value.trim();
-  player.name = n === '' ? 'Championne' : n.charAt(0).toUpperCase() + n.slice(1);
-  savePlayer();
-  $('tagline').textContent = 'Le chrono tourne. À toi de jouer, ' + player.name + ' !';
+  player.name = n === '' ? '' : n.charAt(0).toUpperCase() + n.slice(1);
+  paintTagline();
   $('who').classList.add('hide');
   $('setup').classList.remove('hide');
 });
@@ -725,8 +726,7 @@ async function checkVersion() {
 $('verNum').textContent = APP_VERSION;
 loadPersisted();
 renderGradeUI();
-$('pname').value = player.name;
-$('tagline').textContent = 'Le chrono tourne. À toi de jouer, ' + player.name + ' !';
+paintTagline();
 reset(null);
 checkVersion();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
