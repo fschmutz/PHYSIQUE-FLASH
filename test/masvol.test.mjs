@@ -159,3 +159,14 @@ test('les schémas SVG inline sont valides et compatibles CSP (sans style= ni sc
     assert.ok(!/<script/i.test(svg), `balise script interdite dans ${p.id}`);
   }
 });
+
+test('un schéma ne recopie jamais une valeur non numérique ou une couleur inconnue dans le balisage', () => {
+  const hostile = '50"/><script>alert(1)</script><text x="';
+  assert.throws(() => buildMasvolSvg({ kind: 'cylinder', levelMl: 60, beforeMl: hostile }), /nombre/);
+  assert.throws(() => buildMasvolSvg({ kind: 'cylinder', levelMl: hostile }), /nombre/);
+  assert.throws(() => buildMasvolSvg({ kind: 'cylinder', levelMl: 40, maxMl: 0 }), /nombre/);
+  const glass = buildMasvolSvg({ kind: 'glass', layers: [{ color: 'constructor', label: 'A' }, { color: 'eau', label: 'B' }] });
+  assert.ok(!/undefined|function/.test(glass), 'une clé du prototype ne doit pas servir de couleur');
+  const bal = buildMasvolSvg({ kind: 'balance', display: '0,0 g', liquidColor: 'toString' });
+  assert.ok(!/undefined|function/.test(bal), 'une clé du prototype ne doit pas servir de couleur');
+});

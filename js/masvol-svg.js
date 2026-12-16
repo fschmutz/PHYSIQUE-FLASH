@@ -15,6 +15,22 @@ const LIQUID_COLORS = {
   mystereB: { fill: '#7fd4ff', text: '#06182b' }
 };
 
+const DEFAULT_COLOR = { fill: '#7fd4ff', text: '#06182b' };
+
+/** Couleur d'un liquide connu ; une clé du prototype (`constructor`…) n'en est pas une. */
+function liquid(key) {
+  return Object.hasOwn(LIQUID_COLORS, key) ? LIQUID_COLORS[key] : DEFAULT_COLOR;
+}
+
+/** Les valeurs injectées dans le balisage sont des nombres finis, jamais du texte brut. */
+function num(x, name, { positive = false } = {}) {
+  const n = typeof x === 'number' ? x : NaN;
+  if (!Number.isFinite(n) || (positive && n <= 0)) {
+    throw new Error('schéma : ' + name + ' doit être un nombre' + (positive ? ' positif' : '') + ', reçu ' + String(x));
+  }
+  return n;
+}
+
 function esc(s) {
   return String(s)
     .replace(/&/g, '&amp;')
@@ -37,6 +53,11 @@ export function svgCylinder({
   showEye = false,
   hideValue = true
 }) {
+  levelMl = num(levelMl, 'levelMl');
+  maxMl = num(maxMl, 'maxMl', { positive: true });
+  majorStep = num(majorStep, 'majorStep', { positive: true });
+  minorStep = num(minorStep, 'minorStep', { positive: true });
+  if (beforeMl !== null) beforeMl = num(beforeMl, 'beforeMl');
   const topY = 18;
   const botY = 132;
   const cylH = botY - topY;
@@ -130,7 +151,7 @@ export function svgLayeredGlass({ layers }) {
   layers.forEach((layer, idx) => {
     const y2 = botY - idx * layerH;
     const y1 = y2 - layerH;
-    const style = LIQUID_COLORS[layer.color] || { fill: '#7fd4ff', text: '#06182b' };
+    const style = liquid(layer.color);
     parts.push(
       `<rect x="${xL + 2}" y="${y1.toFixed(1)}" width="${xR - xL - 4}" height="${layerH.toFixed(1)}" fill="${style.fill}"/>`,
       `<text x="${(xL + xR) / 2}" y="${((y1 + y2) / 2 + 4).toFixed(1)}" text-anchor="middle" fill="${style.text}" font-family="Trebuchet MS, sans-serif" font-size="11.5" font-weight="700">${esc(layer.label)}</text>`
@@ -162,7 +183,7 @@ export function svgBalance({ display, tared = false, withCylinder = true, liquid
   // Éprouvette posée sur le plateau
   if (withCylinder) {
     if (liquidColor) {
-      const col = (LIQUID_COLORS[liquidColor] || { fill: '#4fc3f7' }).fill;
+      const col = Object.hasOwn(LIQUID_COLORS, liquidColor) ? LIQUID_COLORS[liquidColor].fill : '#4fc3f7';
       parts.push(`<rect x="106" y="42" width="28" height="36" fill="${col}" fill-opacity="0.8"/>`);
     }
     parts.push(
