@@ -1,0 +1,56 @@
+{
+ "ts": "2026-12-16T22:08:04Z",
+ "skill": "sota-2030",
+ "session": "60a24e12-22be-4f8b-8ce7-2509d36fe731",
+ "verdict": "findings-open",
+ "findings_open": 7,
+ "report": "/home/fschmutz/.cache/claude-scratch/r672-branches-ezcdx1lo/A/_patches/PHYSIQUE-FLASH-review.md",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "PHYSIQUE-FLASH",
+   "remote": "git@github.com:fschmutz/PHYSIQUE-FLASH.git",
+   "from": "5a8086f7213521d3f3210f315ac79f3bedbbbc79",
+   "to": "002ccfc21c4cb6bbe2c131c3c0a46f0f8b5c954c",
+   "commits": [
+    {
+     "sha": "1f02b4d94f83c03608dc567980062c55ad3f19ce",
+     "patch_id": "376ba4e6be16d6916c96e9c562a82ac07323e94a"
+    },
+    {
+     "sha": "feac8e4cb4e26195b580813726ab6fca857466b7",
+     "patch_id": "178c720b48a327c6b040277041e15faec9f43ae5"
+    },
+    {
+     "sha": "c62645f00338e80ea81595e6656b8f4b3ce3c7ef",
+     "patch_id": "b5e9f5ac34d91f2c845274adf89e4c4c76b32881"
+    },
+    {
+     "sha": "724af52c20cb8612541bda7c19061d165159e82f",
+     "patch_id": "ad37e51f8bbff9fc612b1a0c6a6d9ec3a00ad51e"
+    },
+    {
+     "sha": "8087f2cab86861796cad19c3d319255517a1c104",
+     "patch_id": "60977b5a2d61393ae134a6c28f109713ce0be6d9"
+    },
+    {
+     "sha": "2e266c3451436ef8d91b8bdb97e4ec67313941dd",
+     "patch_id": "3753f6b4efd2a64f55b0f77be3e7faf89c5dafca"
+    },
+    {
+     "sha": "1ec366a06b4f038d52ca6e72047b05cf2f7c526e",
+     "patch_id": "7815c0e7be315a6630c051b9b45dd62b8d77e3d9"
+    },
+    {
+     "sha": "5cfdc7760b94bf9f400a697c431c203109bf2927",
+     "patch_id": "9c87ac39fc8ef51ee7ba57653587eeaeb6fcdf6d"
+    },
+    {
+     "sha": "002ccfc21c4cb6bbe2c131c3c0a46f0f8b5c954c",
+     "patch_id": "6e1b1e52bc0d0856c67b6434e182738d42af7e22"
+    }
+   ]
+  }
+ ]
+}
