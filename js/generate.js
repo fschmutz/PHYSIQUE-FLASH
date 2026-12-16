@@ -167,7 +167,7 @@ export const SITUATIONS = [
   { long: 'Une goutte de pluie tombe tout droit sur la vitre', short: 'La goutte sur la vitre', move: 'rectiligne' },
   { long: 'Les valises avancent sur le tapis roulant', short: 'Les valises sur le tapis', move: 'rectiligne' },
   { long: 'Le ballon roule droit vers le but du Vélodrome', short: 'Le ballon qui roule droit', move: 'rectiligne' },
-  { long: 'Paloma plonge tout droit du plongeoir', short: 'Le plongeon tout droit', move: 'rectiligne' },
+  { long: 'La plongeuse saute tout droit du plongeoir', short: 'Le plongeon tout droit', move: 'rectiligne' },
   { long: 'Le nageur file droit dans sa ligne d’eau', short: 'Le nageur dans sa ligne', move: 'rectiligne' },
   { long: 'Le ballon de basket tombe droit dans le panier', short: 'Le ballon dans le panier', move: 'rectiligne' },
   { long: 'La trottinette descend tout droit la Canebière', short: 'La trottinette qui descend', move: 'rectiligne' },
@@ -178,11 +178,11 @@ export const SITUATIONS = [
   { long: 'Un cheval de bois du manège du Vieux-Port', short: 'Le cheval du manège', move: 'circulaire' },
   { long: 'Le bout de la pale du ventilateur du gymnase', short: 'La pale du ventilateur', move: 'circulaire' },
   { long: 'Une dent du pédalier du vélo qui tourne', short: 'La dent du pédalier', move: 'circulaire' },
-  { long: 'Le seau que Paloma fait tourner à bout de bras', short: 'Le seau à bout de bras', move: 'circulaire' },
+  { long: 'Le seau qu’on fait tourner à bout de bras', short: 'Le seau à bout de bras', move: 'circulaire' },
   { long: 'Un point du disque qui tourne dans le lecteur', short: 'Un point du disque', move: 'circulaire' },
   { long: 'La Terre tourne autour du Soleil', short: 'La Terre autour du Soleil', move: 'circulaire' },
   { long: 'Le bout de l’hélice du bateau qui tourne', short: 'Le bout de l’hélice', move: 'circulaire' },
-  { long: 'La petite aiguille de la montre de Paloma', short: 'L’aiguille de la montre', move: 'circulaire' },
+  { long: 'La petite aiguille de ma montre', short: 'L’aiguille de la montre', move: 'circulaire' },
 
   { long: 'Les goélands tournoient au-dessus du Vieux-Port', short: 'Les goélands dans le ciel', move: 'quelconque' },
   { long: 'La boule de pétanque lancée en cloche au Prado', short: 'La boule en cloche', move: 'quelconque' },
@@ -199,7 +199,7 @@ export const SITUATIONS = [
   { long: "Le tram descend l'avenue, puis tourne au rond-point", short: 'Le tram puis le rond-point', move: 'mixte' },
   { long: 'La voiture roule droit, puis prend le rond-point du Prado', short: 'La voiture au rond-point', move: 'mixte' },
   { long: 'Le vélo file sur la Corniche, puis prend le virage', short: 'Le vélo puis le virage', move: 'mixte' },
-  { long: 'Paloma court droit, puis tourne autour du plot', short: 'Courir droit puis tourner' , move: 'mixte' },
+  { long: 'Je cours droit, puis je tourne autour du plot', short: 'Courir droit puis tourner' , move: 'mixte' },
   { long: 'Le bus 83 roule droit, puis tourne autour de la place', short: 'Le bus puis la place', move: 'mixte' }
 ];
 
@@ -305,9 +305,9 @@ function trajQuestion(level, opt = {}) {
  * ------------------------------------------------------------------ */
 
 const SUJ_MS = [
-  'Un coureur au stade', 'Paloma sur la piste', 'Le sprinteur de l’OM',
+  'Un coureur au stade', 'Une coureuse sur la piste', 'Le sprinteur de l’OM',
   'Le ballon sur la pelouse', 'Un nageur au bassin', 'Le chien sur la plage',
-  'Paloma en rollers', 'La boule de pétanque'
+  'Une fille en rollers', 'La boule de pétanque'
 ];
 const SUJ_KMH = [
   'Le bus 83', 'Le tram 2', 'Le ferry du Frioul', 'Un cycliste sur la Corniche',

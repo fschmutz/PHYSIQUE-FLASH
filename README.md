@@ -36,8 +36,9 @@ vaut le point), en QCM ou en remise en ordre ; une erreur affiche le corrigé, q
 
 ## Vie privée
 
-Pas de compte, pas de réseau, pas d'analytics, pas de police distante. Seuls le prénom, la classe choisie et les
-records locaux vont dans `localStorage`. La CSP est `default-src 'self'`. Les polices sont celles du système.
+Pas de compte, pas de réseau, pas d'analytics, pas de police distante. Seuls la classe choisie et les records de
+l'appareil vont dans `localStorage`. Le prénom se tape à chaque visite et n'est jamais gardé
+(`test/no-stored-name.test.mjs` nomme chaque écriture permise). La CSP est `default-src 'self'`. Les polices sont celles du système.
 
 ## En local
 

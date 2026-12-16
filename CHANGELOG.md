@@ -2,6 +2,9 @@
 
 ## 2026.12.14.2
 
+- Le prénom n'est plus gardé sur l'appareil (l'ancienne clé est effacée au chargement) ; les records ne sont
+  plus rangés par prénom, et aucun prénom n'est écrit en dur dans la page ou les énoncés.
+
 Couverture complète du programme officiel de physique-chimie du collège (**6ème, 5ème, 4ème, 3ème**), conforme
 aux programmes applicables en année scolaire **2026–2027** :
 
