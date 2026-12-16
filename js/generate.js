@@ -1,4 +1,74 @@
-/** Générateurs de questions de physique 6ème. Navigateur + Node (node --test). Pas de DOM. */
+/** Générateurs de questions de physique-chimie collège (6e à 3e). Navigateur + Node (node --test). Pas de DOM. */
+
+import {
+  BO_REFS,
+  GRADES,
+  GRADE_LABELS,
+  SOURCES,
+  SYLLABUS_SOURCES,
+  CHAPTERS_BY_GRADE,
+  MODE_TO_GRADE
+} from './sources.js';
+import { MASVOL_PROMPTS, MASVOL_ANSWERS, MASVOL_SUBTOPICS } from './masvol-data.js';
+import { buildMasvolSvg } from './masvol-svg.js';
+import { PROMPTS_6E, ANSWERS_6E } from './data-6e.js';
+import { PROMPTS_5E, ANSWERS_5E } from './data-5e.js';
+import { PROMPTS_4E, ANSWERS_4E } from './data-4e.js';
+import { PROMPTS_3E, ANSWERS_3E } from './data-3e.js';
+import {
+  gen5eMouvement,
+  gen5eMatiere,
+  gen4eRho,
+  gen4eOhm,
+  gen4eForces,
+  gen4eSignaux,
+  gen3eMouvement,
+  gen3eEnergie,
+  gen3eAtomeIon
+} from './calc-generators.js';
+
+export {
+  BO_REFS,
+  GRADES,
+  GRADE_LABELS,
+  SOURCES,
+  SYLLABUS_SOURCES,
+  CHAPTERS_BY_GRADE,
+  MODE_TO_GRADE,
+  MASVOL_PROMPTS,
+  MASVOL_ANSWERS,
+  MASVOL_SUBTOPICS,
+  PROMPTS_6E,
+  ANSWERS_6E,
+  PROMPTS_5E,
+  ANSWERS_5E,
+  PROMPTS_4E,
+  ANSWERS_4E,
+  PROMPTS_3E,
+  ANSWERS_3E
+};
+
+/** Analyse une saisie numérique française (virgule ou point décimal). */
+export function parseNumberInput(raw) {
+  if (typeof raw === 'number') return raw;
+  const s = String(raw || '').trim().replace(/\s+/g, '').replace(',', '.');
+  if (!/^-?\d+(?:\.\d+)?$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+/** Vérifie une réponse (numérique avec tolérance, QCM ou remise en ordre). */
+export function checkAnswer(q, given) {
+  if (Array.isArray(q.order)) {
+    return Array.isArray(given) && given.length === q.a.length && given.every((v, i) => v === q.a[i]);
+  }
+  if (q.choices) {
+    return given === q.a;
+  }
+  const numVal = parseNumberInput(given);
+  if (!Number.isFinite(numVal)) return false;
+  const tol = typeof q.tol === 'number' && q.tol > 0 ? q.tol : 1e-6;
+  return Math.abs(numVal - q.a) <= tol + 1e-9;
+}
 
 /** Écriture française d'un nombre. Gomme le bruit des flottants, garde 4 décimales utiles. */
 export function fr(n) {
@@ -29,14 +99,30 @@ function sample(arr, n, rnd = Math.random) {
   return shuffle(arr, rnd).slice(0, n);
 }
 
-export const FAM_KEYS = ['traj', 'vitesse', 'conv', 'mix'];
-
 export const FAM = {
   traj: 'Trajectoires',
   vitesse: 'Vitesse V = d / t',
   conv: 'Conversions',
+  masvol: 'Masse et volume',
+  'c6-matiere': 'États & mélanges',
+  'c6-energie': 'Énergie & conversions',
+  'c6-signaux': 'Signaux & circuits',
+  'c5-matiere': 'Matière & états',
+  'c5-mouvement': 'Mouvement & vitesse',
+  'c5-elec': 'Circuits & énergie',
+  'c5-signaux': 'Lumière & son',
+  'c4-matiere': 'Masse vol. & atomes',
+  'c4-mouvement': 'Interactions & forces',
+  'c4-elec': 'Intensité, U & Ohm',
+  'c4-signaux': 'Son & lumière',
+  'c3-matiere': 'Atomes, ions & pH',
+  'c3-mouvement': 'Poids & Ec',
+  'c3-energie': 'Puissance & énergie',
+  'c3-signaux': 'Ondes & information',
   mix: 'Mélange'
 };
+
+export const FAM_KEYS = Object.keys(FAM);
 
 /* ------------------------------------------------------------------ *
  * Fabrique d'items
@@ -165,7 +251,7 @@ function trajQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   const L = Math.min(5, Math.max(1, level | 0));
   const kind = opt.kind || pick(TRAJ_KINDS[L], rnd);
-  const meta = { fam: FAM.traj, famKey: 'traj' };
+  const meta = { fam: FAM.traj, famKey: 'traj', source: 'cours-chap1-act1' };
 
   if (kind === 'move' || kind === 'move4') {
     const four = kind === 'move4';
@@ -349,7 +435,7 @@ function vitesseQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   const L = Math.min(5, Math.max(1, level | 0));
   const kind = opt.kind || pick(VIT_KINDS[L], rnd);
-  const meta = { fam: FAM.vitesse, famKey: 'vitesse' };
+  const meta = { fam: FAM.vitesse, famKey: 'vitesse', source: 'cours-chap1-act2' };
 
   if (kind === 'vms') {
     const { v, t, d } = msTriple(L, rnd);
@@ -475,7 +561,7 @@ const CONV_MCQ = [
 function convQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   const L = Math.min(5, Math.max(1, level | 0));
-  const meta = { fam: FAM.conv, famKey: 'conv' };
+  const meta = { fam: FAM.conv, famKey: 'conv', source: 'cours-chap1-conv' };
   const kind = opt.kind || (rnd() < 0.3 ? 'mcq' : 'calc');
 
   if (kind === 'mcq') {
@@ -495,22 +581,184 @@ function convQuestion(level, opt = {}) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Chapitre 2 — Masse et volume (cocktail, proportionnalité & BO cycle 3)
+ * ------------------------------------------------------------------ */
+
+export function buildMasvolItem(p, rnd = Math.random) {
+  const ans = MASVOL_ANSWERS[p.id];
+  if (!ans) throw new Error('corrigé manquant pour : ' + p.id);
+  const meta = {
+    fam: FAM.masvol,
+    famKey: 'masvol',
+    id: p.id,
+    subtopic: p.subtopic,
+    source: p.source,
+    tag: p.tag,
+    explain: ans.explain,
+    svg: buildMasvolSvg(p.svgSpec)
+  };
+
+  if (p.type === 'mcq') {
+    const ko = p.options.filter((o) => o !== ans.a);
+    return mcq(p.t, ans.a, ko, meta, rnd);
+  }
+
+  if (p.type === 'order') {
+    return {
+      t: p.t,
+      a: ans.a.slice(),
+      aLabel: ans.a.join(' → '),
+      choices: null,
+      order: shuffle(p.orderItems, rnd),
+      ...meta
+    };
+  }
+
+  return typed(p.t, ans.a, { ...meta, tol: ans.tol || 0 });
+}
+
+function masvolQuestion(level, opt = {}) {
+  const rnd = opt.random || Math.random;
+  const L = Math.min(5, Math.max(1, level | 0));
+  let pool = MASVOL_PROMPTS;
+  if (opt.id) {
+    const hit = pool.find((p) => p.id === opt.id);
+    if (hit) return buildMasvolItem(hit, rnd);
+  }
+  if (opt.subtopic) {
+    pool = pool.filter((p) => p.subtopic === opt.subtopic);
+  } else {
+    pool = pool.filter((p) => p.minLvl <= L);
+  }
+  const p = pick(pool.length ? pool : MASVOL_PROMPTS, rnd);
+  return buildMasvolItem(p, rnd);
+}
+
+/* ------------------------------------------------------------------ *
+ * Banques 6e–3e (Cycle 3 + Cycle 4) & générateurs paramétriques
+ * ------------------------------------------------------------------ */
+
+export const ALL_BANK_PROMPTS = Object.freeze([
+  ...PROMPTS_6E,
+  ...PROMPTS_5E,
+  ...PROMPTS_4E,
+  ...PROMPTS_3E
+]);
+
+export const ALL_BANK_ANSWERS = Object.freeze({
+  ...ANSWERS_6E,
+  ...ANSWERS_5E,
+  ...ANSWERS_4E,
+  ...ANSWERS_3E
+});
+
+const PROMPTS_BY_MODE = ALL_BANK_PROMPTS.reduce((acc, p) => {
+  (acc[p.mode] = acc[p.mode] || []).push(p);
+  return acc;
+}, {});
+
+const PARAM_GENS = {
+  'c5-matiere': gen5eMatiere,
+  'c5-mouvement': gen5eMouvement,
+  'c4-matiere': gen4eRho,
+  'c4-mouvement': gen4eForces,
+  'c4-elec': gen4eOhm,
+  'c4-signaux': gen4eSignaux,
+  'c3-matiere': gen3eAtomeIon,
+  'c3-mouvement': gen3eMouvement,
+  'c3-energie': gen3eEnergie
+};
+
+export function buildBankItem(p, rnd = Math.random) {
+  const ans = ALL_BANK_ANSWERS[p.id];
+  if (!ans) throw new Error('corrigé manquant pour : ' + p.id);
+  const meta = {
+    fam: FAM[p.mode],
+    famKey: p.mode,
+    id: p.id,
+    source: p.source,
+    tag: p.tag,
+    explain: ans.explain,
+    svg: p.svgSpec ? buildMasvolSvg(p.svgSpec) : null
+  };
+
+  if (p.type === 'mcq') {
+    const ko = p.options.filter((o) => o !== ans.a);
+    return mcq(p.t, ans.a, ko, meta, rnd);
+  }
+
+  if (p.type === 'order') {
+    return {
+      t: p.t,
+      a: ans.a.slice(),
+      aLabel: ans.a.join(' → '),
+      choices: null,
+      order: shuffle(p.orderItems, rnd),
+      ...meta
+    };
+  }
+
+  return typed(p.t, ans.a, { ...meta, tol: ans.tol || 0, calcSpec: p.calcSpec || null });
+}
+
+function makeBankGenerator(modeKey) {
+  return function (level, opt = {}) {
+    const rnd = opt.random || Math.random;
+    const L = Math.min(5, Math.max(1, level | 0));
+    const list = PROMPTS_BY_MODE[modeKey] || [];
+    if (opt.id) {
+      const hit = list.find((p) => p.id === opt.id);
+      if (hit) return buildBankItem(hit, rnd);
+    }
+    const paramGen = PARAM_GENS[modeKey];
+    if (paramGen && opt.kind !== 'static' && (opt.kind === 'calc' || rnd() < 0.35)) {
+      return paramGen(L, FAM[modeKey], rnd);
+    }
+    const byLvl = list.filter((p) => p.minLvl <= L);
+    const pool = byLvl.length >= 16 ? byLvl : list;
+    return buildBankItem(pick(pool, rnd), rnd);
+  };
+}
+
+/* ------------------------------------------------------------------ *
  * Entrée unique
  * ------------------------------------------------------------------ */
 
-const GENS = { traj: trajQuestion, vitesse: vitesseQuestion, conv: convQuestion };
+const GENS = {
+  traj: trajQuestion,
+  vitesse: vitesseQuestion,
+  conv: convQuestion,
+  masvol: masvolQuestion,
+  'c6-matiere': makeBankGenerator('c6-matiere'),
+  'c6-energie': makeBankGenerator('c6-energie'),
+  'c6-signaux': makeBankGenerator('c6-signaux'),
+  'c5-matiere': makeBankGenerator('c5-matiere'),
+  'c5-mouvement': makeBankGenerator('c5-mouvement'),
+  'c5-elec': makeBankGenerator('c5-elec'),
+  'c5-signaux': makeBankGenerator('c5-signaux'),
+  'c4-matiere': makeBankGenerator('c4-matiere'),
+  'c4-mouvement': makeBankGenerator('c4-mouvement'),
+  'c4-elec': makeBankGenerator('c4-elec'),
+  'c4-signaux': makeBankGenerator('c4-signaux'),
+  'c3-matiere': makeBankGenerator('c3-matiere'),
+  'c3-mouvement': makeBankGenerator('c3-mouvement'),
+  'c3-energie': makeBankGenerator('c3-energie'),
+  'c3-signaux': makeBankGenerator('c3-signaux')
+};
 
 /**
  * Une question.
  * @param {number} level 1 à 5
- * @param {{mode?:string, diff?:string, random?:function, kind?:string}} opt
- * @returns {{t:string, a:number, aLabel:string, tag:string, fam:string, famKey:string,
- *            choices:?Array<{v:number,label:string}>}}
+ * @param {{grade?:string, mode?:string, diff?:string, random?:function, kind?:string}} opt
  */
 export function generateQuestion(level, opt = {}) {
   const rnd = opt.random || Math.random;
   let mode = opt.mode;
-  if (!GENS[mode]) mode = pick(['traj', 'vitesse', 'conv'], rnd);
+  if (!GENS[mode]) {
+    const grade = CHAPTERS_BY_GRADE[opt.grade] ? opt.grade : '6e';
+    const keys = CHAPTERS_BY_GRADE[grade].map((c) => c.key);
+    mode = pick(keys, rnd);
+  }
   return GENS[mode](level, opt);
 }
 
