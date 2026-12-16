@@ -4,15 +4,16 @@
  *
  * Références officielles en vigueur pour l'année scolaire 2026-2027 :
  * - 6ème (cycle 3, Sciences et technologie) : BO n° 25 du 22 juin 2023
- *   (Arrêté du 15 juin 2023, NOR MENE2314101A ; le BO n° 24 du 11 juin 2026
- *   n'entre en vigueur en 6ème qu'à la rentrée 2027-2028).
- * - 5ème, 4ème, 3ème (cycle 4, Physique-chimie) : BO n° 31 du 30 juillet 2020
- *   + Aide à la construction d'une progression en physique-chimie au cycle 4 (éduscol).
+ *   (Arrêté du 15 juin 2023, NOR MENE2314101A ; le nouveau programme du BO n° 24 du 11 juin 2026,
+ *   arrêté du 5 juin 2026, NOR MENE2611650A, ne s'applique en 6ème qu'à la rentrée 2027-2028).
+ * - 5ème, 4ème, 3ème (cycle 4, Physique-chimie) : BO n° 31 du 30 juillet 2020 (NOR MENE2018714A).
+ *   Ce programme est écrit pour le cycle entier : la répartition par classe ci-dessous est
+ *   indicative, d'après l'Aide à la construction d'une progression en physique-chimie au cycle 4 (éduscol).
  */
 
 export const BO_REFS = Object.freeze({
   c3_2023: 'BO n° 25 du 22 juin 2023 (Cycle 3 — Sciences et technologie, en vigueur en 6e en 2026-2027)',
-  c4_2020: 'BO n° 31 du 30 juillet 2020 (Cycle 4 — Physique-chimie, en vigueur 5e-3e en 2026-2027) + repères éduscol'
+  c4_2020: 'BO n° 31 du 30 juillet 2020 (Cycle 4 — Physique-chimie, en vigueur 5e-3e en 2026-2027) ; répartition par classe indicative (repères éduscol)'
 });
 
 export const GRADES = Object.freeze(['6e', '5e', '4e', '3e']);

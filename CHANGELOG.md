@@ -21,7 +21,8 @@ aux programmes applicables en année scolaire **2026–2027** :
   + générateur `P = U × I`, `E = P × t`, `Ec = ½ m v²`), Ondes, fréquences et télécommunications (`c3-signaux`,
   30 items).
 - **Sélecteur de classe (6e / 5e / 4e / 3e)** persisté en `localStorage`, chapitres affichés par niveau,
-  `Mélange` borné à la classe choisie, records séparés par classe/chapitre/difficulté.
+  `Mélange` borné à la classe choisie, records séparés par classe/chapitre/difficulté ; les records d'avant le
+  sélecteur sont repris en 6ème.
 - Registre `SOURCES` étendu (`js/sources.js`) reliant chaque question à son niveau (`grade`) et à sa ligne
   officielle du BO ; vérification stricte dans `test/sources.test.mjs` et cohérence numérique indépendante dans
   `test/college.test.mjs`. Cache hors ligne passé en `physique-flash-v3`.
