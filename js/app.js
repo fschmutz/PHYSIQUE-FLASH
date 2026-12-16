@@ -9,6 +9,7 @@ import {
   GRADE_LABELS
 } from './generate.js';
 import { createFX } from './fx.js';
+import { migrateRecords } from './records.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,7 +43,7 @@ function loadPersisted() {
   } catch { /* on garde 6e */ }
   try {
     const r = JSON.parse(localStorage.getItem(LS_RECORDS) || '{}');
-    if (r && typeof r === 'object' && !Array.isArray(r)) records = r;
+    records = migrateRecords(r);
   } catch { records = {}; }
 }
 function savePlayer() {
