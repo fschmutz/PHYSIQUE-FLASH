@@ -124,7 +124,7 @@ export function gen4eRho(level, fam, rnd) {
     });
   }
   return typedItem({
-    t: `Masse volumique (${mat.name}) : ${frNum(mat.rho)} g/cm³. Volume (en cm³) d’un bloc de ${frNum(m)} g ?`,
+    t: `Masse volumique (${mat.name}) : ${frNum(mat.rho)} g/cm³. Volume (en cm³) d’un échantillon de ${frNum(m)} g ?`,
     a: V,
     tag: 'V = m / ρ',
     fam,

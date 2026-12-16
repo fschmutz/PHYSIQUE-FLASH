@@ -27,7 +27,7 @@ export const MASVOL_PROMPTS = [
     minLvl: 1,
     type: 'mcq',
     tag: 'Superposition',
-    t: 'Pour un même volume, si la masse de A est supérieure à celle de B, alors A se place…',
+    t: 'Deux liquides A et B non miscibles, de même volume : si la masse de A est supérieure à celle de B, alors A se place…',
     options: ['au-dessous de B', 'au-dessus de B', 'mélangé avec B', 'on ne peut pas savoir']
   },
   {
@@ -1192,11 +1192,11 @@ export const MASVOL_ANSWERS = Object.freeze({
   },
   'epr-lecture-svg-74': {
     a: 74,
-    explain: 'Étape 1 : le bas du ménisque est 2 petites graduations (de 2 mL) au-dessus de 70 mL. Étape 2 : 70 + 4 = 74 mL.'
+    explain: 'Étape 1 : le bas du ménisque est 7 petites graduations (de 2 mL) au-dessus du trait 60 mL. Étape 2 : 60 + 7 × 2 = 74 mL.'
   },
   'epr-lecture-svg-48': {
     a: 48,
-    explain: 'Étape 1 : le bas du ménisque est 4 graduations (de 2 mL) au-dessus de 40 mL (ou 1 graduation sous 50). Étape 2 : 48 mL.'
+    explain: 'Étape 1 : le bas du ménisque est 4 petites graduations (de 2 mL) au-dessus du trait 40 mL. Étape 2 : 40 + 4 × 2 = 48 mL.'
   },
 
   /* 6. Balance & Tare */
