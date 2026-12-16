@@ -4,6 +4,8 @@
  * Les énoncés (`PROMPTS_4E`) et les corrigés (`ANSWERS_4E`) sont séparés par `id`.
  */
 
+import { splitBank } from './bank.js';
+
 const RAW_4E = [
   /* ================================================================== *
    * c4-matiere — Masse volumique ρ = m/V, air, molécules, atomes, combustions (30 items)
@@ -619,17 +621,4 @@ const RAW_4E = [
     'Pour 1 km, la lumière met 3 microsecondes alors que le son met ~3 secondes !']
 ];
 
-export const PROMPTS_4E = RAW_4E.map(([id, mode, source, minLvl, type, tag, t, options, _a, _explain, calcSpec]) => {
-  const item = { id, mode, source, minLvl, type, tag, t };
-  if (type === 'mcq') item.options = options;
-  if (type === 'order') item.orderItems = options;
-  if (calcSpec) item.calcSpec = calcSpec;
-  return item;
-});
-
-export const ANSWERS_4E = Object.freeze(
-  RAW_4E.reduce((acc, [id, _mode, _source, _minLvl, _type, _tag, _t, _options, a, explain]) => {
-    acc[id] = { a, explain };
-    return acc;
-  }, {})
-);
+export const { prompts: PROMPTS_4E, answers: ANSWERS_4E } = splitBank(RAW_4E);

@@ -4,6 +4,8 @@
  * Les énoncés (`PROMPTS_5E`) et les corrigés (`ANSWERS_5E`) sont séparés par `id`.
  */
 
+import { splitBank } from './bank.js';
+
 const RAW_5E = [
   /* ================================================================== *
    * c5-matiere — États, modèle particulaire, mélanges, tests & pH (30 items)
@@ -620,17 +622,4 @@ const RAW_5E = [
     'Source primaire (lampe) → objet diffusant (livre) → récepteur (œil).']
 ];
 
-export const PROMPTS_5E = RAW_5E.map(([id, mode, source, minLvl, type, tag, t, options, _a, _explain, calcSpec]) => {
-  const item = { id, mode, source, minLvl, type, tag, t };
-  if (type === 'mcq') item.options = options;
-  if (type === 'order') item.orderItems = options;
-  if (calcSpec) item.calcSpec = calcSpec;
-  return item;
-});
-
-export const ANSWERS_5E = Object.freeze(
-  RAW_5E.reduce((acc, [id, _mode, _source, _minLvl, _type, _tag, _t, _options, a, explain]) => {
-    acc[id] = { a, explain };
-    return acc;
-  }, {})
-);
+export const { prompts: PROMPTS_5E, answers: ANSWERS_5E } = splitBank(RAW_5E);

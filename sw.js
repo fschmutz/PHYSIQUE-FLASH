@@ -6,6 +6,8 @@ const SHELL = [
   './css/app.css',
   './js/app.js',
   './js/sources.js',
+  './js/num.js',
+  './js/bank.js',
   './js/calc-generators.js',
   './js/data-6e.js',
   './js/data-5e.js',
