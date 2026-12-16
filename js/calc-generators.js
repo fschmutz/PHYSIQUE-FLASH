@@ -4,14 +4,7 @@
  * et une explication étape par étape en français.
  */
 
-function frNum(n) {
-  const r = Math.round(n * 1e6) / 1e6;
-  return (r === 0 ? 0 : r).toString().replace('.', ',');
-}
-
-function pick(arr, rnd) {
-  return arr[Math.floor(rnd() * arr.length)];
-}
+import { fr as frNum, pick } from './num.js';
 
 function typedItem({ t, a, tol = 0, tag, fam, famKey, source, explain, calcSpec }) {
   return {

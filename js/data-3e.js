@@ -4,6 +4,8 @@
  * Les énoncés (`PROMPTS_3E`) et les corrigés (`ANSWERS_3E`) sont séparés par `id`.
  */
 
+import { splitBank } from './bank.js';
+
 const RAW_3E = [
   /* ================================================================== *
    * c3-matiere — Atomes, ions, pH, tests d'ions, acide-métal & Univers (30 items)
@@ -549,7 +551,7 @@ const RAW_3E = [
     'Un diapason vibre à f = 440 Hz. Quelle est la période approximative T en millisecondes (arrondie à 0,1 ms près) ?',
     null, 2.3,
     'T = 1 ÷ 440 ≈ 0,00227 s ≈ 2,3 ms.',
-    { op: 'div', a: 1000, b: 440, round1: true }],
+    { op: 'div', a: 1000, b: 440, round1: true }, 0.05],
   ['c3s-17', 'c3-signaux', 'bo-c4-pc-3e-signaux', 2, 'mcq', 'Spectre visible',
     'Quelles sont les deux couleurs aux extrémités du spectre de la lumière visible ?',
     ['Violet et rouge', 'Vert et jaune', 'Noir et blanc', 'Bleu et orange'],
@@ -622,19 +624,4 @@ const RAW_3E = [
     'Plus le niveau sonore est élevé, plus la durée d’exposition tolérable sans danger est courte (ex. : 85 dB → 8 h max ; 100 dB → quelques minutes).']
 ];
 
-export const PROMPTS_3E = RAW_3E.map(([id, mode, source, minLvl, type, tag, t, options, _a, _explain, calcSpec]) => {
-  const item = { id, mode, source, minLvl, type, tag, t };
-  if (type === 'mcq') item.options = options;
-  if (type === 'order') item.orderItems = options;
-  if (calcSpec) item.calcSpec = calcSpec;
-  return item;
-});
-
-export const ANSWERS_3E = Object.freeze(
-  RAW_3E.reduce((acc, [id, _mode, _source, _minLvl, _type, _tag, _t, _options, a, explain]) => {
-    const ans = { a, explain };
-    if (id === 'c3s-16') ans.tol = 0.05;
-    acc[id] = ans;
-    return acc;
-  }, {})
-);
+export const { prompts: PROMPTS_3E, answers: ANSWERS_3E } = splitBank(RAW_3E);

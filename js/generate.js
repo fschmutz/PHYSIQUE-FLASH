@@ -26,8 +26,11 @@ import {
   gen3eEnergie,
   gen3eAtomeIon
 } from './calc-generators.js';
+import { fr, pick } from './num.js';
 
 export {
+  fr,
+  pick,
   BO_REFS,
   GRADES,
   GRADE_LABELS,
@@ -70,19 +73,11 @@ export function checkAnswer(q, given) {
   return Math.abs(numVal - q.a) <= tol + 1e-9;
 }
 
-/** Écriture française d'un nombre. Gomme le bruit des flottants, garde 4 décimales utiles. */
-export function fr(n) {
-  const r = Math.round(n * 1e6) / 1e6;
-  return (r === 0 ? 0 : r).toString().replace('.', ',');
-}
 
 export function rint(a, b, rnd = Math.random) {
   return Math.floor(rnd() * (b - a + 1)) + a;
 }
 
-export function pick(arr, rnd = Math.random) {
-  return arr[Math.floor(rnd() * arr.length)];
-}
 
 /** Mélange une copie du tableau. Les options d'un QCM ne doivent jamais arriver dans l'ordre. */
 export function shuffle(arr, rnd = Math.random) {
@@ -584,23 +579,24 @@ function convQuestion(level, opt = {}) {
  * Chapitre 2 — Masse et volume (cocktail, proportionnalité & BO cycle 3)
  * ------------------------------------------------------------------ */
 
-export function buildMasvolItem(p, rnd = Math.random) {
-  const ans = MASVOL_ANSWERS[p.id];
+/**
+ * Item statique (banque ou Masse et volume) : l'énoncé `p`, son corrigé `ans`, et les champs propres au chapitre.
+ * QCM : options mélangées ; ordre : éléments mélangés ; sinon réponse tapée avec tolérance.
+ */
+function buildStaticItem(p, ans, meta, rnd) {
   if (!ans) throw new Error('corrigé manquant pour : ' + p.id);
-  const meta = {
-    fam: FAM.masvol,
-    famKey: 'masvol',
+  const full = {
+    ...meta,
     id: p.id,
-    subtopic: p.subtopic,
     source: p.source,
     tag: p.tag,
     explain: ans.explain,
-    svg: buildMasvolSvg(p.svgSpec)
+    svg: p.svgSpec ? buildMasvolSvg(p.svgSpec) : null
   };
 
   if (p.type === 'mcq') {
     const ko = p.options.filter((o) => o !== ans.a);
-    return mcq(p.t, ans.a, ko, meta, rnd);
+    return mcq(p.t, ans.a, ko, full, rnd);
   }
 
   if (p.type === 'order') {
@@ -610,11 +606,15 @@ export function buildMasvolItem(p, rnd = Math.random) {
       aLabel: ans.a.join(' → '),
       choices: null,
       order: shuffle(p.orderItems, rnd),
-      ...meta
+      ...full
     };
   }
 
-  return typed(p.t, ans.a, { ...meta, tol: ans.tol || 0 });
+  return typed(p.t, ans.a, { ...full, tol: ans.tol || 0, calcSpec: p.calcSpec || null });
+}
+
+export function buildMasvolItem(p, rnd = Math.random) {
+  return buildStaticItem(p, MASVOL_ANSWERS[p.id], { fam: FAM.masvol, famKey: 'masvol', subtopic: p.subtopic }, rnd);
 }
 
 function masvolQuestion(level, opt = {}) {
@@ -670,35 +670,7 @@ const PARAM_GENS = {
 };
 
 export function buildBankItem(p, rnd = Math.random) {
-  const ans = ALL_BANK_ANSWERS[p.id];
-  if (!ans) throw new Error('corrigé manquant pour : ' + p.id);
-  const meta = {
-    fam: FAM[p.mode],
-    famKey: p.mode,
-    id: p.id,
-    source: p.source,
-    tag: p.tag,
-    explain: ans.explain,
-    svg: p.svgSpec ? buildMasvolSvg(p.svgSpec) : null
-  };
-
-  if (p.type === 'mcq') {
-    const ko = p.options.filter((o) => o !== ans.a);
-    return mcq(p.t, ans.a, ko, meta, rnd);
-  }
-
-  if (p.type === 'order') {
-    return {
-      t: p.t,
-      a: ans.a.slice(),
-      aLabel: ans.a.join(' → '),
-      choices: null,
-      order: shuffle(p.orderItems, rnd),
-      ...meta
-    };
-  }
-
-  return typed(p.t, ans.a, { ...meta, tol: ans.tol || 0, calcSpec: p.calcSpec || null });
+  return buildStaticItem(p, ALL_BANK_ANSWERS[p.id], { fam: FAM[p.mode], famKey: p.mode }, rnd);
 }
 
 function makeBankGenerator(modeKey) {

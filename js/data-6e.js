@@ -4,6 +4,8 @@
  * Les énoncés (`PROMPTS_6E`) et les corrigés (`ANSWERS_6E`) sont séparés par `id`.
  */
 
+import { splitBank } from './bank.js';
+
 const RAW_6E = [
   /* ================================================================== *
    * c6-matiere — États, propriétés physiques, mélanges & transformations (30 items)
@@ -466,17 +468,4 @@ const RAW_6E = [
     'La cellule photovoltaïque convertit l’énergie lumineuse en énergie électrique : sans lumière, pas de courant.']
 ];
 
-export const PROMPTS_6E = RAW_6E.map(([id, mode, source, minLvl, type, tag, t, options, _a, _explain, calcSpec]) => {
-  const item = { id, mode, source, minLvl, type, tag, t };
-  if (type === 'mcq') item.options = options;
-  if (type === 'order') item.orderItems = options;
-  if (calcSpec) item.calcSpec = calcSpec;
-  return item;
-});
-
-export const ANSWERS_6E = Object.freeze(
-  RAW_6E.reduce((acc, [id, _mode, _source, _minLvl, _type, _tag, _t, _options, a, explain]) => {
-    acc[id] = { a, explain };
-    return acc;
-  }, {})
-);
+export const { prompts: PROMPTS_6E, answers: ANSWERS_6E } = splitBank(RAW_6E);
