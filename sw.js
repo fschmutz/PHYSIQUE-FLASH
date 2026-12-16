@@ -15,6 +15,7 @@ const SHELL = [
   './js/masvol-data.js',
   './js/masvol-svg.js',
   './js/fx.js',
+  './js/records.js',
   './js/version.js',
   './assets/favicon.svg',
   './manifest.webmanifest'
