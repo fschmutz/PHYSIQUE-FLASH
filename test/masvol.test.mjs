@@ -6,7 +6,10 @@ import {
   MASVOL_SUBTOPICS,
   buildMasvolItem,
   checkAnswer,
-  parseNumberInput
+  parseNumberInput,
+  fr,
+  ALL_BANK_PROMPTS,
+  buildBankItem
 } from '../js/generate.js';
 import { buildMasvolSvg } from '../js/masvol-svg.js';
 
@@ -169,4 +172,22 @@ test('un schéma ne recopie jamais une valeur non numérique ou une couleur inco
   assert.ok(!/undefined|function/.test(glass), 'une clé du prototype ne doit pas servir de couleur');
   const bal = buildMasvolSvg({ kind: 'balance', display: '0,0 g', liquidColor: 'toString' });
   assert.ok(!/undefined|function/.test(bal), 'une clé du prototype ne doit pas servir de couleur');
+});
+
+test('« arrondi au centième » refuse un centième faux, mais accepte la valeur non arrondie', () => {
+  for (const [id, exact, wrong] of [['prop-mv-ethanol-exp', '0,7625', ['0,75', '0,77']], ['prop-mv-huile-exp', '0,9735', ['0,96', '0,98']]]) {
+    const q = buildMasvolItem(MASVOL_PROMPTS.find((p) => p.id === id));
+    assert.equal(checkAnswer(q, fr(q.a)), true, id);
+    assert.equal(checkAnswer(q, exact), true, id + ' ' + exact);
+    for (const w of wrong) assert.equal(checkAnswer(q, w), false, id + ' accepte ' + w);
+  }
+});
+
+test('« à 0,1 près » refuse le dixième voisin, même à la frontière', () => {
+  const p = ALL_BANK_PROMPTS.find((x) => x.id === 'c3s-16');
+  const q = buildBankItem(p);
+  assert.equal(checkAnswer(q, '2,3'), true);
+  assert.equal(checkAnswer(q, '2,27'), true);
+  assert.equal(checkAnswer(q, '2,25'), false);
+  assert.equal(checkAnswer(q, '2,35'), false);
 });

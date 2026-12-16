@@ -1052,12 +1052,12 @@ export const MASVOL_ANSWERS = Object.freeze({
   },
   'prop-mv-ethanol-exp': {
     a: 0.76,
-    tol: 0.01,
+    tol: 0.005,
     explain: 'Étape 1 : m / V = 15,25 ÷ 20 = 0,7625 g/mL. Étape 2 : arrondi au centième, on obtient 0,76 g/mL.'
   },
   'prop-mv-huile-exp': {
     a: 0.97,
-    tol: 0.01,
+    tol: 0.005,
     explain: 'Étape 1 : m / V = 19,47 ÷ 20 = 0,9735 g/mL. Étape 2 : arrondi au centième, on obtient 0,97 g/mL (< 1 g/mL, donc l’huile flotte sur l’eau).'
   },
   'prop-trouver-m-grenadine-300': {

@@ -551,7 +551,7 @@ const RAW_3E = [
     'Un diapason vibre à f = 440 Hz. Quelle est la période approximative T en millisecondes (arrondie à 0,1 ms près) ?',
     null, 2.3,
     'T = 1 ÷ 440 ≈ 0,00227 s ≈ 2,3 ms.',
-    { op: 'div', a: 1000, b: 440, round1: true }, 0.05],
+    { op: 'div', a: 1000, b: 440, round1: true }, 0.04],
   ['c3s-17', 'c3-signaux', 'bo-c4-pc-3e-signaux', 2, 'mcq', 'Spectre visible',
     'Quelles sont les deux couleurs aux extrémités du spectre de la lumière visible ?',
     ['Violet et rouge', 'Vert et jaune', 'Noir et blanc', 'Bleu et orange'],
