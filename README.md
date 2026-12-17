@@ -16,6 +16,14 @@ Trajectoires et Vitesse (6ème) viennent des deux fiches du Collège Provence : 
 et *Activité 2 — Vitesse lors d'un match au stade Vélodrome*. Un cran au-dessus de la fiche : c'est de
 l'entraînement, pas une recopie.
 
+## Screenshots
+
+| Classe et entraînement | Une question avec schéma | Le pavé numérique | Fin de manche |
+|---|---|---|---|
+| <img src="docs/screenshots/setup.png" alt="Écran de choix : la classe, puis les entraînements de la 6ème" width="200"> | <img src="docs/screenshots/question.png" alt="Une question de Masse et volume avec le verre de liquides superposés" width="200"> | <img src="docs/screenshots/pave.png" alt="Une question de 3ème sur l'énergie, réponse tapée au pavé numérique" width="200"> | <img src="docs/screenshots/recap.png" alt="Récap de fin de manche : score, réussite, étiquettes de la manche" width="200"> |
+
+Les captures sont prises sans prénom, dans Chromium à 390 × 844.
+
 ## Programme
 
 | Classe | Programme en vigueur en 2026-2027 | Entraînements |
@@ -63,6 +71,12 @@ Site statique servi depuis la racine de `main`, comme `calcul-flash` : pas de bu
 
 Si la page semble vieille après une mise à jour, touchez **Recharger la dernière version** en bas : le service
 worker garde sinon l'ancienne version.
+
+## Dépôt
+
+Créé depuis le modèle maison `ScaleMeNow/GITHUB-TEMPLATE` : les fichiers communautaires, le wiki dans `wiki/`
+(seule surface de documentation), la CI (`.github/workflows/ci.yml`, dont le job `game tests` lance `npm test`) et
+les crochets `pre-commit`. Les règles pour les assistants sont dans [AGENTS.md](AGENTS.md).
 
 ## Licence
 

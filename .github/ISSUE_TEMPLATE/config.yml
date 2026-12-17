@@ -1,0 +1,20 @@
+# Blank issues are disabled so every report arrives in a shape someone can
+# triage. Contact links point at fschmutz/PHYSIQUE-FLASH (GitHub requires absolute URLs).
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation (wiki)
+    url: https://github.com/fschmutz/PHYSIQUE-FLASH/wiki
+    about: Read the wiki first, it is the source of truth for how this repository works.
+
+  - name: Getting started
+    url: https://github.com/fschmutz/PHYSIQUE-FLASH/wiki/Getting-Started
+    about: Setup, conventions, and how to run the game and its tests locally.
+
+  - name: Report a security vulnerability
+    url: https://github.com/fschmutz/PHYSIQUE-FLASH/security/policy
+    about: Never report a vulnerability in an issue. Email the owner (private repositories) or use private reporting (public ones).
+
+  - name: Contributing guide
+    url: https://github.com/fschmutz/PHYSIQUE-FLASH/blob/main/CONTRIBUTING.md
+    about: Branch, commit, and pull request conventions before you open one.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Non publié
+
+- Dépôt aligné sur le modèle maison `ScaleMeNow/GITHUB-TEMPLATE` : CI (dont `npm test`), garde d'attribution,
+  `pre-commit`, wiki dans `wiki/`, captures dans `docs/screenshots/`.
+
 ## 2026.12.14.2
 
 - Le prénom n'est plus gardé sur l'appareil (l'ancienne clé est effacée au chargement) ; les records ne sont
