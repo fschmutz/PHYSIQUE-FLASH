@@ -1,0 +1,346 @@
+name: ci
+
+# Bundle A: core. Always on.
+#
+# Deliberately small. This is the workflow that runs on every pull request, and
+# it checks the things that are true of every repository made from this
+# template: the workflow files parse, the template's own files are still there,
+# every action is pinned, the off-by-default bundles are still off, and the
+# repository shows what it looks like (screenshots are mandatory, ADR-0002).
+#
+# The other active workflows are narrow and event-shaped: dependency-review
+# and labeler only fire on the pull requests they apply to, wiki and label-sync
+# only on pushes that touch what they publish, and attribution-guard needs the
+# `edited` trigger this workflow deliberately does not have. This one is the
+# gate for everything else.
+#
+# Add language jobs (test, build, typecheck) here when the repository gains a
+# language. Do not grow a second workflow for something a job can do.
+#
+# Multi-branch repositories (pipeline repos: dev, preprod and prod kept at
+# one SHA, a push deploys through CodeBuild) list every deploy branch here, so
+# each push is gated, not only the one to the default branch:
+#
+#   push:
+#     branches: [dev, preprod, prod]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    name: workflow syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint workflow files
+        # The release tarball, checked against its pinned digest: a script piped
+        # from a mutable tag would run whatever the tag points at today. Bump
+        # both lines together from the release's checksums.txt.
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          tgz="${RUNNER_TEMP}/actionlint.tar.gz"
+          curl -sSfLo "${tgz}" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${tgz}" | sha256sum -c -
+          tar -xzf "${tgz}" -C "${RUNNER_TEMP}" actionlint
+          "${RUNNER_TEMP}/actionlint" -color
+
+      # A disabled bundle workflow is not in .github/workflows/, so nothing else
+      # ever looks at it: it rots quietly until the day somebody enables it and
+      # discovers it has never parsed. Lint it here under a temporary name.
+      - name: Lint the disabled bundle workflows
+        run: |
+          set -euo pipefail
+          staged="${RUNNER_TEMP}/bundle-workflows"
+          mkdir -p "${staged}"
+          count=0
+          while IFS= read -r -d '' file; do
+            # Flatten bundles/release/sbom.yml.disabled to release-sbom.yml so
+            # two bundles can use the same workflow name without colliding.
+            bundle="$(basename "$(dirname "${file}")")"
+            cp "${file}" "${staged}/${bundle}-$(basename "${file}" .disabled)"
+            count=$((count + 1))
+          done < <(find .github/bundles -type f -name '*.yml.disabled' -print0 2>/dev/null)
+          if [ "${count}" -eq 0 ]; then
+            echo "no disabled bundle workflows to lint"
+            exit 0
+          fi
+          "${RUNNER_TEMP}/actionlint" -color "${staged}"/*.yml
+          echo "linted ${count} disabled bundle workflow(s)"
+
+  structure:
+    name: template structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every file the template promises is present
+        run: |
+          set -euo pipefail
+          missing=0
+          while read -r path; do
+            if [ -n "${path}" ] && [ ! -e "${path}" ]; then
+              echo "::error file=${path}::missing from the template tree"
+              missing=1
+            fi
+          done <<'PATHS'
+          README.md
+          CHANGELOG.md
+          SECURITY.md
+          SUPPORT.md
+          CONTRIBUTING.md
+          AGENTS.md
+          CLAUDE.md
+          LICENSE
+          .gitignore
+          .pre-commit-config.yaml
+          wiki/Home.md
+          wiki/Getting-Started.md
+          wiki/Bundles.md
+          wiki/Architecture-Decisions.md
+          wiki/ADR/0000-Template.md
+          scripts/wiki-sync.sh
+          scripts/apply-ruleset.sh
+          scripts/check-repo-settings.sh
+          scripts/check-screenshots.sh
+          scripts/check-doc-surface.sh
+          scripts/check-md-links.sh
+          scripts/check-house-neutral.sh
+          scripts/attribution-guard.sh
+          scripts/push-all.sh
+          scripts/lib/gh-repo.sh
+          scripts/lib/prose.sh
+          scripts/lib/usage.sh
+          scripts/lib/push-all-repos.sh
+          scripts/lib/push-all-preflight.sh
+          scripts/tests/lib.sh
+          scripts/tests/attribution-guard-test.sh
+          scripts/tests/check-doc-surface-test.sh
+          scripts/tests/check-md-links-test.sh
+          scripts/tests/apply-ruleset-test.sh
+          scripts/tests/check-repo-settings-test.sh
+          scripts/tests/check-screenshots-test.sh
+          scripts/tests/wiki-sync-test.sh
+          scripts/tests/check-house-neutral-test.sh
+          scripts/tests/push-all-test.sh
+          .github/attribution-allow.txt
+          .github/per-repo-files.txt
+          .github/CODEOWNERS
+          .github/dependabot.yml
+          .github/copilot-instructions.md
+          .github/PULL_REQUEST_TEMPLATE.md
+          .github/gitleaks.toml
+          .github/labels.yml
+          .github/labeler.yml
+          .github/ISSUE_TEMPLATE/config.yml
+          .github/ISSUE_TEMPLATE/bug.yml
+          .github/ISSUE_TEMPLATE/feature.yml
+          .github/ISSUE_TEMPLATE/docs.yml
+          .github/workflows/ci.yml
+          .github/workflows/attribution-guard.yml
+          .github/workflows/wiki.yml
+          .github/workflows/dependency-review.yml
+          .github/workflows/labeler.yml
+          .github/workflows/label-sync.yml
+          .github/rulesets/main.example.json
+          .github/rulesets/multi-branch.example.json
+          .github/bundles/README.md
+          PATHS
+          exit "${missing}"
+
+      # A script with a shebang is an entry point and must be executable. A
+      # sourced library (scripts/lib/*.sh) has no shebang and is only parsed.
+      - name: The helper scripts are executable
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r script; do
+            if [ "$(head -c2 "${script}")" = '#!' ] && [ ! -x "${script}" ]; then
+              echo "::error file=${script}::not executable, run: git update-index --chmod=+x ${script}"
+              bad=1
+            fi
+            bash -n "${script}"
+          done < <(git ls-files -- 'scripts/*.sh')
+          exit "${bad}"
+
+      # Every file here is copied into other repositories, public ones included.
+      # Internal repository names belong in the repositories that own them;
+      # CHANGELOG.md is the template's own history and stays as written. Runs in
+      # the template only: a repository made from it may well be named BAM-...,
+      # and its own files say so. `is_template` survives the placeholder swap.
+      - name: Shipped files name no internal repository
+        if: github.event.repository.is_template
+        run: |
+          set -euo pipefail
+          if git ls-files -z -- . ':!:CHANGELOG.md' |
+            xargs -0 grep -nE 'BAM-[A-Z]+-[A-Z]|smn[-]actions' ; then
+            echo "::error::internal repository names above; describe the case instead of naming it"
+            exit 1
+          fi
+
+      # Relative links in the repository's markdown outside wiki/ must point at
+      # a file. The script is the single implementation and says what it leaves
+      # alone: GitHub routes, missing targets under a gitignored path (the
+      # sub-repositories of a multi-repository workspace), and code.
+      - name: Relative markdown links resolve
+        run: ./scripts/check-md-links.sh
+
+      - name: The markdown-link check holds against its cases
+        run: ./scripts/tests/check-md-links-test.sh
+
+      # Other repositories, customer kits included, copy every house file byte
+      # for byte. Only the files in .github/per-repo-files.txt may name an
+      # owner, a company or a person; no file holds an em-dash. The owner is
+      # read from the origin remote, so the step carries no name itself. Runs
+      # in the template only, like the internal-name scan: in a repository made
+      # from it, every file it adds is its own to write.
+      - name: House files name nobody
+        if: github.event.repository.is_template
+        run: ./scripts/check-house-neutral.sh
+
+      - name: The house-neutral check holds against its cases
+        run: ./scripts/tests/check-house-neutral-test.sh
+
+      - name: The ruleset examples are valid JSON
+        run: |
+          set -euo pipefail
+          for ruleset in .github/rulesets/*.json; do
+            python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "${ruleset}"
+            echo "valid: ${ruleset}"
+          done
+
+      - name: The ruleset check matches job contexts against its cases
+        run: ./scripts/tests/apply-ruleset-test.sh
+
+      # docs/screenshots/ holds images, not prose (ADR-0002). Anything else
+      # under docs/ is a second documentation surface next to wiki/, and a wiki
+      # link into docs/ is dead once pages move. The script is the single
+      # implementation; this step and the pre-commit hook only call it.
+      - name: Documentation has one source, not two
+        run: ./scripts/check-doc-surface.sh
+
+      - name: The doc-surface check holds against its cases
+        run: ./scripts/tests/check-doc-surface-test.sh
+
+      # The owner pushes straight to main, and attribution-guard.yml runs on pull
+      # requests only: without this step a change to the guard lands untested.
+      - name: The attribution guard holds against its fixtures
+        run: ./scripts/tests/attribution-guard-test.sh
+
+      - name: The repository-settings check holds against its cases
+        run: ./scripts/tests/check-repo-settings-test.sh
+
+      - name: The wiki sync publishes only what is committed
+        run: ./scripts/tests/wiki-sync-test.sh
+
+      # A meta's push-all pushes only its own listed repositories, after one
+      # typed count on a terminal. The suite drives that terminal with
+      # script(1) against stub gitleaks and push-confirm, never a real remote.
+      - name: The meta push-all pushes only what it scanned
+        run: ./scripts/tests/push-all-test.sh
+
+      # Bundle C. A tag is mutable: `v7` moves, and a compromised release moves
+      # it onto the runner holding this repository's token. Dependabot bumps the
+      # SHA and rewrites the trailing comment, so this costs nothing to keep.
+      - name: Every action is pinned to a full commit SHA
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r match; do
+            file="${match%%:*}"
+            rest="${match#*:}"
+            lineno="${rest%%:*}"
+            content="${rest#*:}"
+
+            spec="${content#*uses:}"
+            spec="${spec%%#*}"
+            spec="$(printf '%s' "${spec}" | tr -d '[:space:]')"
+
+            # Local actions and container actions have no SHA to pin.
+            case "${spec}" in
+              ./*|docker://*) continue ;;
+            esac
+
+            ref="${spec##*@}"
+            if ! printf '%s' "${ref}" | grep -qE '^[0-9a-f]{40}$'; then
+              echo "::error file=${file},line=${lineno}::uses: ${spec} is not pinned to a full commit SHA, see CONTRIBUTING.md, Workflows"
+              bad=1
+            elif ! printf '%s' "${content}" | grep -qE '#[[:space:]]*v'; then
+              echo "::warning file=${file},line=${lineno}::pinned, but with no version comment, Dependabot reads it, and so do humans"
+            fi
+          done < <(grep -rHnE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]' .github/workflows/)
+          exit "${bad}"
+
+      # Bundle F, G, H ship present and inert. The suffix is what keeps them
+      # that way, so it is the thing worth checking: GitHub runs `.yml` under
+      # `.github/workflows/` and reads `CODE_OF_CONDUCT.md`, and neither
+      # description fits a file that ends in `.disabled` or `.example`.
+      - name: The off-by-default bundles are still off
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r -d '' file; do
+            case "${file}" in
+              */README.md|*.disabled|*.example) continue ;;
+              *)
+                echo "::error file=${file}::every file under .github/bundles/ must end in .disabled or .example, or be a README.md, see .github/bundles/README.md"
+                bad=1
+                ;;
+            esac
+          done < <(find .github/bundles -type f -print0)
+          exit "${bad}"
+
+  # The game itself: npm test runs node --test over the generators, the question
+  # banks, the sources registry, the service worker shell and the storage rule.
+  # Node ships on the runner; no setup action, no dependency to install.
+  test:
+    name: game tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: npm test
+        run: |
+          set -euo pipefail
+          node --version
+          npm test
+
+  # Bundle A. Screenshots are mandatory (ADR-0002): a `## Screenshots` section
+  # in the README backed by docs/screenshots/, or a declared reason in
+  # .github/screenshots-exempt. The script is the single implementation; this
+  # job and the pre-commit hook only call it.
+  screenshots:
+    name: screenshots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Screenshots are present, referenced, and small
+        run: ./scripts/check-screenshots.sh
+
+      - name: The screenshot check holds against its cases
+        run: ./scripts/tests/check-screenshots-test.sh

@@ -1,0 +1,13 @@
+# The per-repository files: the only ones that may name an owner, a company, a
+# person or this repository. Every other tracked file is a house file, copied
+# byte for byte into other repositories and checked by
+# scripts/check-house-neutral.sh. One line per file, with the reason.
+.github/per-repo-files.txt: this list, which each repository keeps for itself
+README.md: this repository's hero, badges and purpose line
+CHANGELOG.md: this repository's own history
+LICENSE: the Owner, Licensee and Contact header
+SECURITY.md: the scope paragraph says what this repository holds
+wiki/Home.md: the wiki entry page says what this repository is
+.github/CODEOWNERS: this repository's reviewers
+.github/attribution-allow.txt: the people who may author or commit here
+.github/ISSUE_TEMPLATE/config.yml: contact links, which GitHub requires as absolute URLs
